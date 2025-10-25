@@ -1,0 +1,39 @@
+@use "./globals" as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  font-synthesis: none;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.container {
+  margin-inline: space(24);
+
+  @include media-up(lg) {
+    margin-inline: space(32);
+  }
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.stack {
+  & > *:not(:last-child) {
+    margin-bottom: space(120);
+
+    @include media-up(xxl) {
+      margin-bottom: space(160);
+    }
+  }
+}

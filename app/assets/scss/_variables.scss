@@ -1,0 +1,77 @@
+@use "sass:list";
+@use "sass:map";
+@use "sass:math";
+
+/// ----------------------------------------------------------------------------
+/// Design tokens shared across the project.
+/// ----------------------------------------------------------------------------
+
+// Color palette
+$color-primary: #ed1c24;
+$color-base: #ffffff;
+
+// Typography stacks
+$font-primary: "Poppins", system-ui, -apple-system, BlinkMacSystemFont,
+  "Segoe UI", sans-serif;
+$font-secondary: "Audiowide", $font-primary;
+
+// Semantic aliases
+$font-body: $font-primary;
+$font-heading: $font-secondary;
+
+// Spacing scale (base unit = 1rem)
+$base-spacing: 1rem;
+$space-scale: (
+  0: 0,
+  4: math.div($base-spacing, 4),
+  8: math.div($base-spacing, 2),
+  16: $base-spacing,
+  24: $base-spacing * 1.5,
+  32: $base-spacing * 2,
+  48: $base-spacing * 3,
+  64: $base-spacing * 4,
+  96: $base-spacing * 6,
+  120: 12vh,
+  160: 16vh,
+  240: 24vh,
+);
+
+@function space($step) {
+  $value: map.get($space-scale, $step);
+
+  @if $value == null {
+    @error "Unknown spacing step `#{$step}`. Available steps: #{list.join(map.keys($space-scale), ', ')}.";
+  }
+
+  @return $value;
+}
+
+// Breakpoints
+$breakpoints: (
+  // ~576px
+  sm: 36rem,
+  // ~768px
+  md: 48rem,
+  // ~1024px
+  lg: 64rem,
+  // ~1280px
+  xl: 80rem,
+  // ~1920px
+  xxl: 120rem
+);
+
+@function breakpoint($name) {
+  $value: map.get($breakpoints, $name);
+
+  @if $value == null {
+    @error "Unknown breakpoint `#{$name}`. Available keys: #{list.join(map.keys($breakpoints), ', ')}.";
+  }
+
+  @return $value;
+}
+
+@mixin media-up($name) {
+  @media (min-width: breakpoint($name)) {
+    @content;
+  }
+}
