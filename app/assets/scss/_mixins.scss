@@ -1,0 +1,7 @@
+@use "./functions" as fn;
+
+@mixin media-up($name) {
+  @media (min-width: fn.breakpoint($name)) {
+    @content;
+  }
+}

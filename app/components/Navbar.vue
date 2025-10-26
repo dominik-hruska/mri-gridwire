@@ -2,7 +2,12 @@
   <div class="nav-bar">
     <nav class="container">
       <div class="item-border">
-        <nuxt-link to="/"><h4>GRIDWIRE</h4></nuxt-link>
+        <nuxt-link to="/"
+          ><h4>
+            GRIDWIRE
+            <span class="trademark">®</span>
+          </h4></nuxt-link
+        >
       </div>
 
       <ul>
@@ -27,7 +32,10 @@
           <h4>MRI Projects</h4>
         </li>
       </ul>
-      <div class="item-border-last">menu</div>
+      <div class="item-border-last">
+        <span>-</span>
+        <span>-</span>
+      </div>
     </nav>
   </div>
 </template>
@@ -46,14 +54,22 @@
 
     h4 {
       margin: 0;
+
+      .trademark {
+        font-family: $font-body;
+        font-size: space(24);
+      }
     }
 
     .item-border {
-      border-right: pxToRem(1) solid $color-base;
       height: 100%;
       display: flex;
       padding-right: space(32);
       align-items: center;
+
+      @include media-up(xxxl) {
+        border-right: pxToRem(1) solid $color-base;
+      }
     }
 
     .item-border-last {
@@ -67,9 +83,9 @@
     ul {
       padding: 0;
       margin: 0;
-      display: flex;
       align-items: center;
       gap: space(120);
+      display: none;
 
       li {
         list-style: none;
@@ -91,6 +107,10 @@
         &:hover .circle--outline {
           background-color: $color-base;
         }
+      }
+
+      @include media-up(xxxl) {
+        display: flex;
       }
     }
   }

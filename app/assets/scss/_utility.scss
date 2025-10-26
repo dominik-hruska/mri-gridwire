@@ -13,6 +13,7 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background: $color-base;
 }
 
 .container {
@@ -32,8 +33,73 @@ a {
   & > *:not(:last-child) {
     margin-bottom: space(120);
 
-    @include media-up(xxl) {
+    @include media-up(xxxxl) {
       margin-bottom: space(160);
     }
+  }
+}
+
+.text-uppercase {
+  text-transform: uppercase;
+}
+
+// Spacing utilities generated from $space-scale
+@each $step, $value in $space-scale {
+  .m-#{$step} {
+    margin: space($step);
+  }
+
+  .mt-#{$step} {
+    margin-top: space($step);
+  }
+
+  .me-#{$step} {
+    margin-right: space($step);
+  }
+
+  .mb-#{$step} {
+    margin-bottom: space($step);
+  }
+
+  .ms-#{$step} {
+    margin-left: space($step);
+  }
+
+  .mx-#{$step} {
+    margin-inline: space($step);
+  }
+
+  .my-#{$step} {
+    margin-block: space($step);
+  }
+}
+
+@each $step, $value in $space-scale {
+  .p-#{$step} {
+    padding: space($step);
+  }
+
+  .pt-#{$step} {
+    padding-top: space($step);
+  }
+
+  .pe-#{$step} {
+    padding-right: space($step);
+  }
+
+  .pb-#{$step} {
+    padding-bottom: space($step);
+  }
+
+  .ps-#{$step} {
+    padding-left: space($step);
+  }
+
+  .px-#{$step} {
+    padding-inline: space($step);
+  }
+
+  .py-#{$step} {
+    padding-block: space($step);
   }
 }

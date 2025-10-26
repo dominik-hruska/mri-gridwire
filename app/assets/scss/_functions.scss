@@ -1,3 +1,28 @@
+@use "sass:list";
+@use "sass:map";
+@use "./variables" as vars;
+@use "sass:math";
+
 @function pxToRem($px, $base-font-size: 16) {
   @return ($px / $base-font-size) * 1rem;
+}
+
+@function space($step) {
+  $value: map.get(vars.$space-scale, $step);
+
+  @if $value == null {
+    @error "Unknown spacing step `#{$step}`. Available steps: #{list.join(map.keys(vars.$space-scale), ', ')}.";
+  }
+
+  @return $value;
+}
+
+@function breakpoint($name) {
+  $value: map.get(vars.$breakpoints, $name);
+
+  @if $value == null {
+    @error "Unknown breakpoint `#{$name}`. Available keys: #{list.join(map.keys(vars.$breakpoints), ', ')}.";
+  }
+
+  @return $value;
 }
