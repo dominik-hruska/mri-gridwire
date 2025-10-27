@@ -1,6 +1,6 @@
 <template>
   <div class="container">
-    <h1>MRI projects</h1>
+    <h2 class="h1">MRI projects</h2>
 
     <div class="projects">
       <div class="project p1">
@@ -24,7 +24,7 @@
 </template>
 
 <style lang="scss" scoped>
-h1 {
+h2 {
   color: $color-primary;
   text-transform: uppercase;
 }
