@@ -11,7 +11,7 @@
       </div>
 
       <ul>
-        <li>
+        <!-- <li>
           <span class="circle--outline" />
           <h4>News</h4>
         </li>
@@ -22,7 +22,7 @@
         <li>
           <span class="circle--outline" />
           <h4>Hubs</h4>
-        </li>
+        </li> -->
         <li>
           <span class="circle--outline" />
           <h4>Marketplace</h4>
@@ -50,7 +50,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: 60px;
+    height: pxToRem(60);
 
     h4 {
       margin: 0;

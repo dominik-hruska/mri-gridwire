@@ -1,10 +1,17 @@
 <template>
   <div>
     <div class="stack">
-      <Navbar />
-      <Articles />
+      <div>
+        <Navbar />
+
+        <HeroSection />
+      </div>
+
+      <CarItems />
+
+      <!-- <Articles /> -->
       <MotorsportHero />
-      <EventsList />
+      <!-- <EventsList /> -->
       <Projects />
       <Footer />
     </div>
@@ -18,4 +25,6 @@ import Projects from "./components/Projects.vue";
 import Footer from "./components/Footer.vue";
 import MotorsportHero from "./components/MotorsportHero.vue";
 import EventsList from "./components/EventsList.vue";
+import HeroSection from "./components/MarketPlace/HeroSection.vue";
+import CarItems from "./components/MarketPlace/CarItems.vue";
 </script>
