@@ -12,7 +12,7 @@
       <!-- <EventsList /> -->
       <Projects />
 
-      <CarItems />
+      <CarItems variant="showcase" :cars="showcaseCars" />
     </div>
   </div>
 </template>
@@ -24,4 +24,10 @@ import MotorsportHero from "~/components/MotorsportHero.vue";
 // import EventsList from "~/components/EventsList.vue";
 import HeroSection from "~/components/MarketPlace/HeroSection.vue";
 import CarItems from "~/components/MarketPlace/CarItems.vue";
+
+const showcaseCars = [
+  "mercedes-amg-gt-black",
+  "audi-r8-performance",
+  "mercedes-amg-gt-black",
+] as const;
 </script>
