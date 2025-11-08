@@ -3,108 +3,51 @@
     <h1 class="text-uppercase">Verified MRI cars</h1>
 
     <div class="cards">
-      <div class="card">
-        <img :src="heroImage" alt="" class="card-img" />
+      <article v-for="car in cars" :key="car.id" class="card">
+        <img :src="car.image" :alt="`${car.name} photo`" class="card-img" />
 
         <div class="p-24">
-          <h4 class="title">BMW M2</h4>
-          <p class="mb-16">V12 VANTAGE S *FULL CARBON*</p>
+          <h4 class="title">{{ car.name }}</h4>
+          <p class="mb-16">{{ car.subtitle }}</p>
 
-          <div class="description">
-            <p>05/21015</p>
-            <p>54 700 km</p>
-            <p>3.591 ccm</p>
-            <p>Automatic</p>
-          </div>
+          <ul class="description">
+            <li v-for="fact in car.facts" :key="fact">
+              {{ fact }}
+            </li>
+          </ul>
         </div>
 
         <div class="info-wrapper">
           <div class="p-24 price">
-            <p>1 450 000 Kč s DPH</p>
+            <p>{{ car.price }}</p>
           </div>
-          <div class="py-24 px-48 detail">
-            <a href="#">Detail</a>
-          </div>
+          <NuxtLink
+            class="detail py-24 px-48 text-uppercase"
+            :to="`/marketplace/${car.slug}`">
+            Detail
+          </NuxtLink>
         </div>
-      </div>
-      <div class="card">
-        <img :src="heroImage" alt="" class="card-img" />
-
-        <div class="p-24">
-          <h4 class="title">BMW M2</h4>
-          <p class="mb-16">V12 VANTAGE S *FULL CARBON*</p>
-
-          <div class="description">
-            <p>05/21015</p>
-            <p>54 700 km</p>
-            <p>3.591 ccm</p>
-            <p>Automatic</p>
-          </div>
-        </div>
-
-        <div class="info-wrapper">
-          <div class="p-24 price">
-            <p>1 450 000 Kč s DPH</p>
-          </div>
-          <div class="py-24 px-48 detail">
-            <a href="#">Detail</a>
-          </div>
-        </div>
-      </div>
-      <div class="card">
-        <img :src="heroImage" alt="" class="card-img" />
-
-        <div class="p-24">
-          <h4 class="title">BMW M2</h4>
-          <p class="mb-16">V12 VANTAGE S *FULL CARBON*</p>
-
-          <div class="description">
-            <p>05/21015</p>
-            <p>54 700 km</p>
-            <p>3.591 ccm</p>
-            <p>Automatic</p>
-          </div>
-        </div>
-
-        <div class="info-wrapper">
-          <div class="p-24 price">
-            <p>1 450 000 Kč s DPH</p>
-          </div>
-          <div class="py-24 px-48 detail">
-            <a href="#">Detail</a>
-          </div>
-        </div>
-      </div>
-      <div class="card">
-        <img :src="heroImage" alt="" class="card-img" />
-
-        <div class="p-24">
-          <h4 class="title">BMW M2</h4>
-          <p class="mb-16">V12 VANTAGE S *FULL CARBON*</p>
-
-          <div class="description">
-            <p>05/21015</p>
-            <p>54 700 km</p>
-            <p>3.591 ccm</p>
-            <p>Automatic</p>
-          </div>
-        </div>
-
-        <div class="info-wrapper">
-          <div class="p-24 price">
-            <p>1 450 000 Kč s DPH</p>
-          </div>
-          <div class="py-24 px-48 detail">
-            <a href="#">Detail</a>
-          </div>
-        </div>
-      </div>
+      </article>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import heroImage from "../../assets/images/bwm/DSC_1534.jpg";
+import heroImage from "~/assets/images/bmw/DSC_1534.jpg";
+import carData from "~/data/cars.json";
+import type { CarCard, CarDefinition, CarImageKey } from "~/types/marketplace";
+
+const imageMap: Record<CarImageKey, string> = {
+  bmwM2: heroImage,
+  porscheGt3Rs: heroImage,
+  audiR8: heroImage,
+  amgGtBlack: heroImage,
+};
+
+const cars: CarCard[] = (carData as CarDefinition[]).map((car) => ({
+  ...car,
+  image: imageMap[car.imageKey] ?? heroImage,
+}));
 </script>
 
 <style lang="scss" scoped>
@@ -129,8 +72,12 @@ import heroImage from "../../assets/images/bwm/DSC_1534.jpg";
     }
 
     .description {
+      margin: 0;
+      padding: 0;
       display: flex;
+      flex-wrap: wrap;
       gap: space(24);
+      list-style: none;
     }
 
     .info-wrapper {

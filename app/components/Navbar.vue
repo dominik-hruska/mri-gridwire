@@ -25,7 +25,7 @@
         </li> -->
         <li>
           <span class="circle--outline" />
-          <h4>Marketplace</h4>
+          <nuxt-link to="/marketplace"><h4>Marketplace</h4></nuxt-link>
         </li>
         <li>
           <span class="circle--outline" />

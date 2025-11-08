@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import heroImage from "../../assets/images/bwm/DSC_1534.jpg";
+import heroImage from "../../assets/images/bmw/DSC_1534.jpg";
 </script>
 
 <style scoped lang="scss">

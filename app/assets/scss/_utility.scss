@@ -30,7 +30,7 @@ a {
 }
 
 .stack {
-  & > *:not(:last-child) {
+  & > * {
     margin-bottom: space(120);
 
     @include media-up(xxxxl) {
