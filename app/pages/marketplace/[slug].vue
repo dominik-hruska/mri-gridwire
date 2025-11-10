@@ -1,69 +1,64 @@
 <template>
-  <div class="pb-120">
+  <div v-if="listing" class="pb-120">
+    <div
+      v-if="gridGalleryTiles.length"
+      class="grid-gallery"
+      id="marketplace-grid-gallery">
+      <button
+        v-for="(tile, index) in gridGalleryTiles"
+        :key="tile.id"
+        class="grid-gallery__tile"
+        :class="{
+          'grid-gallery__tile--hero': index === 0,
+          'grid-gallery__tile--cta': index === gridGalleryTiles.length - 1,
+        }"
+        type="button"
+        :aria-label="tileAriaLabel(tile, index)"
+        @click="openLightbox(tile.lightboxIndex)">
+        <img :src="tile.thumb" :alt="tile.alt" loading="lazy" />
+        <span
+          v-if="index === gridGalleryTiles.length - 1"
+          class="grid-gallery__cta">
+          {{ viewAllLabel }}
+        </span>
+      </button>
+    </div>
+
     <div class="container">
-      <div>grid-gallery</div>
-      <div>
-        <p>gridwire > marketplace > BMW M2</p>
-      </div>
-      <div>
+      <p class="breadcrumbs">{{ breadcrumbLabel }}</p>
+
+      <div class="listing-header">
         <div>
-          <h2 class="mb-0">BMW M2</h2>
-          <h2 class="mb-0">244 900 €</h2>
+          <h2 class="mb-0">{{ listing.name }}</h2>
+          <h2 class="mb-0">{{ listing.price }}</h2>
         </div>
-        <p>V12 VANTAGE S *FULL CARBON*</p>
-        <p>Prague, Czech Republic</p>
+        <p>{{ listing.subtitle }}</p>
+        <p>{{ listing.location }}</p>
       </div>
 
-      <div>
-        <div>
-          <h5>06/14</h5>
-          <h5>YEAR</h5>
-        </div>
-        <div>
-          <h5>36 900 km</h5>
-          <h5>MILEAGE</h5>
-        </div>
-        <div>
-          <h5>automatic</h5>
-          <h5>gearbox</h5>
-        </div>
-        <div>
-          <h5>3.591 ccm</h5>
-          <h5>engine</h5>
+      <div v-if="summaryStats.length" class="listing-stats">
+        <div v-for="stat in summaryStats" :key="stat.label">
+          <h5>{{ stat.value }}</h5>
+          <h5>{{ stat.label }}</h5>
         </div>
       </div>
 
-      <div>
+      <div class="listing-about">
         <h5>About this car</h5>
-
-        <p>
-          Interested in this vehicle? Get in touch and we’ll provide full
-          documentation including complete photo gallery and service history.
-        </p>
+        <p>{{ listing.about }}</p>
       </div>
 
-      <div>
+      <div v-if="detailStats.length" class="listing-details">
         <h5>Car details</h5>
 
-        <div>
-          <p>Year</p>
-          <p>2014</p>
-        </div>
-        <div>
-          <p>Displacement</p>
-          <p>2014</p>
-        </div>
-        <div>
-          <p>Gearbox</p>
-          <p>2014</p>
-        </div>
-        <div>
-          <p>Fuel</p>
-          <p>Petrol</p>
+        <div
+          v-for="detail in detailStats"
+          :key="detail.label"
+          class="listing-detail-row">
+          <p>{{ detail.label }}</p>
+          <p>{{ detail.value }}</p>
         </div>
       </div>
-
-      <div><p>View full details</p></div>
 
       <div class="mb-120"></div>
 
@@ -76,10 +71,47 @@
 
     <CarItems variant="showcase" :cars="showcaseCars" />
   </div>
+
+  <div v-else class="pb-120 container">
+    <p>Vehicle not found.</p>
+    <NuxtLink to="/marketplace">Back to marketplace</NuxtLink>
+  </div>
 </template>
 
 <script lang="ts" setup>
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from "vue";
+import type PhotoSwipeLightbox from "photoswipe/lightbox";
+import "photoswipe/dist/photoswipe.css";
+
 import CarItems from "~/components/MarketPlace/CarItems.vue";
+import carListingsData from "~/data/carListings.json";
+import type { CarListing } from "~/types/marketplace";
+import "~/assets/scss/photoswipe-overrides.scss";
+
+type PhotoSwipeLightboxCtor = typeof import("photoswipe/lightbox").default;
+
+type GallerySlide = {
+  id: string;
+  file: string;
+  src: string;
+  thumb: string;
+  msrc: string;
+  width: number;
+  height: number;
+  alt: string;
+};
+
+type GridTile = GallerySlide & { lightboxIndex: number };
+type Dimensions = { width: number; height: number };
+
+const route = useRoute();
 
 const showcaseCars = [
   "mercedes-amg-gt-black",
@@ -87,5 +119,524 @@ const showcaseCars = [
   "mercedes-amg-gt-black",
 ] as const;
 
-const route = useRoute();
+const listings = carListingsData as CarListing[];
+const fallbackListing = listings[0] ?? null;
+
+const assetManifest = import.meta.glob<string>("~/assets/images/**/*", {
+  eager: true,
+  import: "default",
+});
+
+const assetMap = Object.entries(assetManifest).reduce<Record<string, string>>(
+  (acc, [path, url]) => {
+    const normalized = path
+      .replace(/^.*assets[\\/]/, "")
+      .replace(/^images[\\/]/, "")
+      .replace(/\\/g, "/");
+
+    acc[normalized] = url;
+    acc[`images/${normalized}`] = url;
+    return acc;
+  },
+  {}
+);
+
+const imageDimensions = shallowRef<Record<string, Dimensions>>({});
+
+const ensureImageDimensions = (key: string, url: string) => {
+  if (!import.meta.client) return;
+  if (!key || imageDimensions.value[key]) return;
+
+  const img = new Image();
+  img.onload = () => {
+    imageDimensions.value = {
+      ...imageDimensions.value,
+      [key]: {
+        width: img.naturalWidth || 1920,
+        height: img.naturalHeight || 1280,
+      },
+    };
+  };
+  img.src = url;
+};
+
+const getImageDimensions = (
+  primary: string,
+  fallback: Dimensions,
+  aliases: string[] = []
+) => {
+  const map = imageDimensions.value;
+  if (primary && map[primary]) return map[primary];
+  for (const alias of aliases) {
+    if (alias && map[alias]) {
+      return map[alias];
+    }
+  }
+  return fallback;
+};
+
+const buildFolderSlides = (listing: CarListing): GallerySlide[] => {
+  const folder = listing.gallery.folder;
+  if (!folder) return [];
+
+  const normalizedFolder = folder
+    .replace(/\\/g, "/")
+    .replace(/^\.?\//, "")
+    .replace(/^images\//, "");
+
+  if (!normalizedFolder) return [];
+
+  const seen = new Set<string>();
+
+  const entries = Object.entries(assetMap)
+    .map(([key, url]) => ({
+      relative: key.replace(/^images\//, ""),
+      url,
+    }))
+    .filter(({ relative }) => {
+      if (!relative.startsWith(normalizedFolder)) return false;
+      if (seen.has(relative)) return false;
+      seen.add(relative);
+      return true;
+    })
+    .sort((a, b) => a.relative.localeCompare(b.relative));
+
+  const width = listing.gallery.width ?? 1920;
+  const height = listing.gallery.height ?? 1280;
+
+  return entries.map(({ relative, url }, index) => {
+    const fileName = relative.split("/").pop() ?? relative;
+    const id =
+      fileName.replace(/\.[^.]+$/, "") || `${listing.slug}-photo-${index + 1}`;
+
+    ensureImageDimensions(relative, url);
+    if (fileName) {
+      ensureImageDimensions(fileName, url);
+    }
+
+    const dimensions = getImageDimensions(
+      relative,
+      {
+        width,
+        height,
+      },
+      fileName ? [fileName] : []
+    );
+
+    return {
+      id,
+      file: relative,
+      src: url,
+      thumb: url,
+      msrc: url,
+      width: dimensions.width,
+      height: dimensions.height,
+      alt: `${listing.name} photo ${index + 1}`,
+    };
+  });
+};
+
+const listing = computed<CarListing | null>(() => {
+  const slug = String(route.params.slug ?? "");
+  return listings.find((entry) => entry.slug === slug) ?? fallbackListing;
+});
+
+const breadcrumbLabel = computed(() => {
+  const crumbs = listing.value?.breadcrumbs;
+  if (crumbs && crumbs.length) {
+    return crumbs.join(" > ");
+  }
+  return listing.value
+    ? `gridwire > marketplace > ${listing.value.name}`
+    : "gridwire > marketplace";
+});
+
+const summaryStats = computed(() => listing.value?.summaryStats ?? []);
+const detailStats = computed(() => listing.value?.details ?? []);
+
+const resolveAssetPath = (file: string) => {
+  const sanitized = file.replace(/\\/g, "/");
+  const normalized = sanitized.replace(/^\.?\//, "").replace(/^images\//, "");
+  const candidates = [
+    normalized,
+    `images/${normalized}`,
+    sanitized,
+    `./${normalized}`,
+  ];
+
+  for (const key of candidates) {
+    if (assetMap[key]) {
+      return assetMap[key];
+    }
+  }
+
+  if (import.meta.dev) {
+    console.warn(`[marketplace] Missing asset for ${file}`);
+  }
+
+  return "";
+};
+
+const gallerySlides = computed<GallerySlide[]>(() => {
+  if (!listing.value) return [];
+
+  const folderSlides = buildFolderSlides(listing.value);
+  if (folderSlides.length) {
+    return folderSlides;
+  }
+
+  const manualSlides = listing.value.gallery.all ?? [];
+  const width = listing.value.gallery.width ?? 1920;
+  const height = listing.value.gallery.height ?? 1280;
+
+  return manualSlides
+    .map((image, index) => {
+      const normalizedFile = image.file
+        .replace(/\\/g, "/")
+        .replace(/^\.?\//, "")
+        .replace(/^images\//, "");
+
+      const src = resolveAssetPath(normalizedFile);
+      if (!src) return null;
+
+      const basename = normalizedFile.split("/").pop() || "";
+      ensureImageDimensions(normalizedFile, src);
+      if (basename) {
+        ensureImageDimensions(basename, src);
+      }
+
+      const thumbPath = (image.thumb ?? image.file)
+        .replace(/\\/g, "/")
+        .replace(/^\.?\//, "")
+        .replace(/^images\//, "");
+      const thumbUrl = resolveAssetPath(thumbPath) || src;
+
+      const id =
+        image.id ||
+        image.file.replace(/\.[^.]+$/, "") ||
+        `${listing.value?.slug ?? "photo"}-${index + 1}`;
+
+      const dimensions = getImageDimensions(
+        normalizedFile,
+        { width: image.width ?? width, height: image.height ?? height },
+        basename ? [basename] : []
+      );
+
+      return {
+        id,
+        file: normalizedFile,
+        src,
+        thumb: thumbUrl,
+        msrc: thumbUrl,
+        width: dimensions.width,
+        height: dimensions.height,
+        alt:
+          image.alt || `${listing.value?.name ?? "Vehicle"} photo ${index + 1}`,
+      };
+    })
+    .filter((slide): slide is GallerySlide => Boolean(slide));
+});
+
+const gridGalleryTiles = computed<GridTile[]>(() => {
+  if (!listing.value) return [];
+  const slides = gallerySlides.value;
+  if (!slides.length) return [];
+  const indexMap = slides.reduce<Record<string, number>>((acc, slide, idx) => {
+    acc[slide.id] = idx;
+    acc[slide.file] = idx;
+    const basename = slide.file.split("/").pop();
+    if (basename) {
+      acc[basename] = idx;
+    }
+    return acc;
+  }, {});
+
+  const preferredTargets =
+    listing.value.gallery.grid && listing.value.gallery.grid.length
+      ? listing.value.gallery.grid
+      : slides.slice(0, 5).map((slide) => slide.file);
+
+  const normalizedTargets = preferredTargets
+    .map((target) =>
+      target
+        ? target
+            .replace(/\\/g, "/")
+            .replace(/^\.?\//, "")
+            .replace(/^images\//, "")
+        : ""
+    )
+    .filter(Boolean);
+
+  const tiles = normalizedTargets
+    .filter((target, idx, arr) => arr.indexOf(target) === idx)
+    .map((target) => {
+      const index = indexMap[target];
+      if (typeof index !== "number") return null;
+
+      return {
+        ...slides[index],
+        lightboxIndex: index,
+      };
+    })
+    .filter((tile): tile is GridTile => Boolean(tile));
+
+  if (tiles.length) {
+    return tiles;
+  }
+
+  return slides.slice(0, Math.min(5, slides.length)).map((slide, idx) => ({
+    ...slide,
+    lightboxIndex: idx,
+  }));
+});
+
+const totalPhotos = computed(() => gallerySlides.value.length);
+const viewAllLabel = computed(() =>
+  totalPhotos.value > 0 ? `View all ${totalPhotos.value} photos` : "View photos"
+);
+
+const lightbox = shallowRef<PhotoSwipeLightbox | null>(null);
+const isMounted = ref(false);
+let lightboxCtor: PhotoSwipeLightboxCtor | null = null;
+
+const registerThumbStrip = (
+  instance: PhotoSwipeLightbox,
+  slides: GallerySlide[]
+) => {
+  instance.on("uiRegister", () => {
+    const pswp = instance.pswp;
+    if (!pswp?.ui) return;
+
+    pswp.ui.registerElement({
+      name: "thumb-strip",
+      order: 9,
+      isButton: false,
+      appendTo: "root",
+      className: "pswp__thumb-strip",
+      onInit: (element, pswpInstance) => {
+        const buttons: HTMLButtonElement[] = [];
+
+        slides.forEach((slide, slideIndex) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "pswp__thumb";
+          button.setAttribute(
+            "aria-label",
+            `Go to photo ${slideIndex + 1} of ${slides.length}`
+          );
+          const thumbImage = document.createElement("img");
+          thumbImage.src = slide.thumb || slide.src;
+          thumbImage.alt =
+            slide.alt || `Go to photo ${slideIndex + 1} of ${slides.length}`;
+          thumbImage.loading = "lazy";
+          button.appendChild(thumbImage);
+
+          button.addEventListener("click", () => pswpInstance.goTo(slideIndex));
+          element.appendChild(button);
+          buttons.push(button);
+        });
+
+        const highlightActive = () => {
+          buttons.forEach((btn, btnIndex) => {
+            btn.classList.toggle(
+              "is-active",
+              btnIndex === pswpInstance.currIndex
+            );
+          });
+
+          buttons[pswpInstance.currIndex]?.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+            inline: "center",
+          });
+        };
+
+        highlightActive();
+        pswpInstance.on("change", highlightActive);
+      },
+    });
+  });
+};
+
+const createLightbox = async () => {
+  if (!gallerySlides.value.length) {
+    lightbox.value?.destroy();
+    lightbox.value = null;
+    return;
+  }
+
+  const slidesForLightbox = gallerySlides.value;
+  const module = lightboxCtor ?? (await import("photoswipe/lightbox")).default;
+  lightboxCtor = module;
+
+  lightbox.value?.destroy();
+
+  const instance = new module({
+    dataSource: slidesForLightbox,
+    loop: true,
+    bgOpacity: 0.95,
+    paddingFn: () => ({
+      top: 40,
+      bottom: 150,
+      left: 32,
+      right: 32,
+    }),
+    pswpModule: () => import("photoswipe"),
+  });
+
+  registerThumbStrip(instance, slidesForLightbox);
+  instance.init();
+  lightbox.value = instance;
+};
+
+onMounted(async () => {
+  await createLightbox();
+  isMounted.value = true;
+});
+
+watch(
+  () => gallerySlides.value,
+  async () => {
+    if (!isMounted.value) return;
+    await createLightbox();
+  },
+  { deep: true }
+);
+
+const openLightbox = (startIndex = 0) => {
+  lightbox.value?.loadAndOpen(startIndex);
+};
+
+const tileAriaLabel = (tile: GridTile, index: number) => {
+  const base = `Open photo ${tile.lightboxIndex + 1} of ${totalPhotos.value}`;
+  const isCta = index === gridGalleryTiles.value.length - 1;
+  return isCta ? `${viewAllLabel.value} (${base.toLowerCase()})` : base;
+};
+
+onBeforeUnmount(() => {
+  lightbox.value?.destroy();
+  lightbox.value = null;
+});
 </script>
+
+<style scoped>
+.grid-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 320px;
+  gap: 4px;
+}
+
+.grid-gallery__tile {
+  position: relative;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  cursor: pointer;
+  background: #f5f5f5;
+}
+
+.grid-gallery__tile--hero {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.grid-gallery__tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.grid-gallery__tile:hover img,
+.grid-gallery__tile:focus-visible img {
+  transform: scale(1.03);
+}
+
+.grid-gallery__cta {
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+  padding: 10px 18px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: red;
+  text-transform: uppercase;
+}
+
+.breadcrumbs {
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: #6b7280;
+  margin-bottom: 24px;
+}
+
+.listing-header > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.listing-header p {
+  margin-bottom: 0.25rem;
+  color: #4b5563;
+}
+
+.listing-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 32px 0;
+}
+
+.listing-stats div {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.listing-about,
+.listing-details {
+  margin-bottom: 32px;
+}
+
+.listing-detail-row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 0;
+}
+
+.listing-detail-row:first-of-type {
+  border-top: 1px solid #e5e7eb;
+}
+
+@media (max-width: 1024px) {
+  .grid-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 200px;
+  }
+
+  .grid-gallery__tile--hero {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid-gallery {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 200px;
+  }
+
+  .grid-gallery__tile--hero {
+    min-height: 260px;
+  }
+}
+</style>

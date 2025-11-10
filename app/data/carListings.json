@@ -1,0 +1,138 @@
+[
+  {
+    "slug": "bmw-m2-carbon",
+    "name": "BMW M2",
+    "price": "244 900 €",
+    "subtitle": "V12 VANTAGE S · Full Carbon",
+    "location": "Prague, Czech Republic",
+    "breadcrumbs": ["gridwire", "marketplace", "BMW M2"],
+    "about":
+      "Interested in this vehicle? Get in touch and we’ll provide full documentation including complete photo gallery and service history.",
+    "summaryStats": [
+      { "label": "YEAR", "value": "06/14" },
+      { "label": "MILEAGE", "value": "36 900 km" },
+      { "label": "GEARBOX", "value": "Automatic" },
+      { "label": "ENGINE", "value": "3.591 ccm" }
+    ],
+    "details": [
+      { "label": "Year", "value": "2014" },
+      { "label": "Displacement", "value": "3.591 ccm" },
+      { "label": "Gearbox", "value": "Automatic" },
+      { "label": "Fuel", "value": "Petrol" }
+    ],
+    "gallery": {
+      "folder": "bmw/320d",
+      "grid": [
+        "DSC_8561.jpg",
+        "DSC_8565.jpg",
+        "DSC_8570.jpg",
+        "DSC_8573.jpg",
+        "DSC_8580.jpg"
+      ],
+      "width": 2048,
+      "height": 1365
+    }
+  },
+  {
+    "slug": "porsche-gt3-rs",
+    "name": "Porsche 911 GT3 RS",
+    "price": "349 900 €",
+    "subtitle": "Track package · Ceramic brakes",
+    "location": "Brno, Czech Republic",
+    "breadcrumbs": ["gridwire", "marketplace", "Porsche 911 GT3 RS"],
+    "about":
+      "Single-owner GT3 RS with a full record of Porsche Exclusive service history. Ready for both road and circuit use.",
+    "summaryStats": [
+      { "label": "YEAR", "value": "03/19" },
+      { "label": "MILEAGE", "value": "18 200 km" },
+      { "label": "GEARBOX", "value": "PDK" },
+      { "label": "ENGINE", "value": "3.996 ccm" }
+    ],
+    "details": [
+      { "label": "Year", "value": "2019" },
+      { "label": "Displacement", "value": "3.996 ccm" },
+      { "label": "Gearbox", "value": "PDK" },
+      { "label": "Fuel", "value": "Petrol" }
+    ],
+    "gallery": {
+      "folder": "porsche/992-turbo",
+      "grid": [
+        "DSC_8613.jpg",
+        "DSC_8616.jpg",
+        "DSC_8620.jpg",
+        "DSC_8623.jpg",
+        "DSC_8624.jpg"
+      ],
+      "width": 2048,
+      "height": 1365
+    }
+  },
+  {
+    "slug": "audi-r8-performance",
+    "name": "Audi R8 Performance",
+    "price": "219 900 €",
+    "subtitle": "Quattro · Carbon interior",
+    "location": "Vienna, Austria",
+    "breadcrumbs": ["gridwire", "marketplace", "Audi R8 Performance"],
+    "about":
+      "Collector-grade R8 Performance in Daytona Grey. EU-spec with full ceramic brakes and Bang & Olufsen sound.",
+    "summaryStats": [
+      { "label": "YEAR", "value": "11/20" },
+      { "label": "MILEAGE", "value": "22 540 km" },
+      { "label": "GEARBOX", "value": "S tronic" },
+      { "label": "ENGINE", "value": "5.204 ccm" }
+    ],
+    "details": [
+      { "label": "Year", "value": "2020" },
+      { "label": "Displacement", "value": "5.204 ccm" },
+      { "label": "Gearbox", "value": "S tronic" },
+      { "label": "Fuel", "value": "Petrol" }
+    ],
+    "gallery": {
+      "folder": "bmw/320d",
+      "grid": [
+        "DSC_8581.jpg",
+        "DSC_8585.jpg",
+        "DSC_8588.jpg",
+        "DSC_8591.jpg",
+        "DSC_8595.jpg"
+      ],
+      "width": 2048,
+      "height": 1365
+    }
+  },
+  {
+    "slug": "mercedes-amg-gt-black",
+    "name": "Mercedes-AMG GT Black Series",
+    "price": "429 900 €",
+    "subtitle": "One owner · Full service history",
+    "location": "Munich, Germany",
+    "breadcrumbs": ["gridwire", "marketplace", "Mercedes-AMG GT Black Series"],
+    "about":
+      "One-owner AMG GT Black Series with factory track pack and Manthey suspension calibration.",
+    "summaryStats": [
+      { "label": "YEAR", "value": "07/21" },
+      { "label": "MILEAGE", "value": "9 350 km" },
+      { "label": "GEARBOX", "value": "AMG Speedshift" },
+      { "label": "ENGINE", "value": "3.982 ccm" }
+    ],
+    "details": [
+      { "label": "Year", "value": "2021" },
+      { "label": "Displacement", "value": "3.982 ccm" },
+      { "label": "Gearbox", "value": "AMG Speedshift" },
+      { "label": "Fuel", "value": "Petrol" }
+    ],
+    "gallery": {
+      "folder": "bmw/320d",
+      "grid": [
+        "DSC_8596.jpg",
+        "DSC_8599.jpg",
+        "DSC_8602.jpg",
+        "DSC_8605.jpg",
+        "DSC_8607.jpg"
+      ],
+      "width": 2048,
+      "height": 1365
+    }
+  }
+]

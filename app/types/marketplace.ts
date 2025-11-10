@@ -1,17 +1,34 @@
-export type CarImageKey =
-  | "bmwM2"
-  | "porscheGt3Rs"
-  | "audiR8"
-  | "amgGtBlack";
-
-export interface CarDefinition {
-  id: string;
-  slug: string;
-  name: string;
-  subtitle: string;
-  facts: string[];
-  price: string;
-  imageKey: CarImageKey;
+export interface StatPair {
+  label: string;
+  value: string;
 }
 
-export type CarCard = CarDefinition & { image: string };
+export interface CarListingGalleryImage {
+  id?: string;
+  file: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+  thumb?: string;
+}
+
+export interface CarListingGallery {
+  folder?: string;
+  grid?: string[];
+  all?: CarListingGalleryImage[];
+  width?: number;
+  height?: number;
+}
+
+export interface CarListing {
+  slug: string;
+  name: string;
+  price: string;
+  subtitle: string;
+  location: string;
+  breadcrumbs?: string[];
+  about: string;
+  summaryStats: StatPair[];
+  details: StatPair[];
+  gallery: CarListingGallery;
+}

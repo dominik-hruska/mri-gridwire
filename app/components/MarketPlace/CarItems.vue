@@ -36,30 +36,110 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import heroImage from "~/assets/images/bmw/DSC_1534.jpg";
-import carData from "~/data/cars.json";
-import type { CarCard, CarDefinition, CarImageKey } from "~/types/marketplace";
+import carListingsData from "~/data/carListings.json";
+import type { CarListing } from "~/types/marketplace";
 
 type Props = {
   variant?: "default" | "showcase";
   cars?: readonly string[];
 };
 
+interface CarCard {
+  id: string;
+  slug: string;
+  name: string;
+  subtitle: string;
+  price: string;
+  facts: string[];
+  image: string;
+}
+
 const props = withDefaults(defineProps<Props>(), {
   variant: "default",
   cars: () => [] as readonly string[],
 });
 
-const imageMap: Record<CarImageKey, string> = {
-  bmwM2: heroImage,
-  porscheGt3Rs: heroImage,
-  audiR8: heroImage,
-  amgGtBlack: heroImage,
+const listings = carListingsData as CarListing[];
+
+const assetManifest = import.meta.glob<string>("~/assets/images/**/*", {
+  eager: true,
+  import: "default",
+});
+
+const assetEntries = Object.entries(assetManifest).map(([path, url]) => ({
+  relative: path
+    .replace(/^.*assets[\\/]/, "")
+    .replace(/^images[\\/]/, "")
+    .replace(/\\/g, "/"),
+  url,
+}));
+
+const assetMap = assetEntries.reduce<Record<string, string>>(
+  (acc, { relative, url }) => {
+    acc[relative] = url;
+    acc[`images/${relative}`] = url;
+    return acc;
+  },
+  {},
+);
+
+const normalizeAssetPath = (file: string) =>
+  file.replace(/\\/g, "/").replace(/^\.?\//, "").replace(/^images\//, "");
+
+const resolveAssetPath = (file: string) => {
+  const normalized = normalizeAssetPath(file);
+  const candidates = [normalized, `images/${normalized}`];
+  for (const key of candidates) {
+    if (assetMap[key]) return assetMap[key];
+  }
+  return "";
 };
 
-const allCars: CarCard[] = (carData as CarDefinition[]).map((car) => ({
-  ...car,
-  image: imageMap[car.imageKey] ?? heroImage,
-}));
+const findFolderImage = (folder?: string) => {
+  if (!folder) return "";
+  const normalizedFolder = normalizeAssetPath(folder);
+  const match = assetEntries
+    .filter(({ relative }) => relative.startsWith(normalizedFolder))
+    .sort((a, b) => a.relative.localeCompare(b.relative))[0];
+
+  return match?.url ?? "";
+};
+
+const collectFacts = (listing: CarListing) => {
+  const stats = listing.summaryStats?.map((stat) => stat.value)?.filter(Boolean);
+  if (stats && stats.length) return stats;
+
+  const details = listing.details?.map((detail) => detail.value)?.filter(Boolean);
+  return details && details.length ? details : [];
+};
+
+const getListingImage = (listing: CarListing) => {
+  const gridCandidates = listing.gallery.grid ?? [];
+  const manualCandidates = listing.gallery.all?.map((image) => image.file) ?? [];
+  const candidates = [...gridCandidates, ...manualCandidates];
+
+  for (const candidate of candidates) {
+    const resolved = resolveAssetPath(candidate);
+    if (resolved) return resolved;
+  }
+
+  const folderImage = findFolderImage(listing.gallery.folder);
+  if (folderImage) return folderImage;
+
+  return heroImage;
+};
+
+const toCarCard = (listing: CarListing): CarCard => ({
+  id: listing.slug,
+  slug: listing.slug,
+  name: listing.name,
+  subtitle: listing.subtitle,
+  price: listing.price,
+  facts: collectFacts(listing),
+  image: getListingImage(listing),
+});
+
+const allCars: CarCard[] = listings.map(toCarCard);
 
 const carLookup = allCars.reduce<Record<string, CarCard>>((acc, car) => {
   acc[car.id] = car;
