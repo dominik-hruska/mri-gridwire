@@ -24,7 +24,7 @@
 
   .project {
     padding: space(24);
-    background: color(grey-darken);
+    background: color(dark-grey);
     color: color(base);
 
     &.p2 {
@@ -32,7 +32,7 @@
     }
 
     &.p3 {
-      background: color(grey-darken);
+      background: color(dark-grey);
     }
 
     h6 {

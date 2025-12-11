@@ -1,8 +1,14 @@
 <template>
   <div class="pt-48 pb-120">
-    <CarItems :limit="Infinity" />
+    <div class="container mb-48">
+      <h3 class="text-uppercase">Verified MRI cars</h3>
 
-    <NuxtLink to="/">Back to homepage</NuxtLink>
+      <p class="color-dark-grey">
+        Premium listings with verified history and quality documentation.
+      </p>
+    </div>
+
+    <CarItems :limit="Infinity" />
   </div>
 </template>
 

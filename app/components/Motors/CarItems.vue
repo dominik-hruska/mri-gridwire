@@ -1,8 +1,5 @@
 <template>
   <div class="container">
-    <h3 v-if="!isShowcase" class="text-uppercase">Verified MRI cars</h3>
-    <h3 v-else class="text-uppercase">Editor's selection from the market</h3>
-
     <div class="cards" :class="{ 'cards-showcase': isShowcase }">
       <article v-for="car in displayedCars" :key="car.id" class="card">
         <div>
@@ -10,11 +7,11 @@
 
           <div class="p-24">
             <h4 class="mb-4 text-uppercase">{{ car.name }}</h4>
-            <p class="mb-16 text-uppercase color-grey-darken">
+            <p class="mb-16 text-uppercase color-dark-grey">
               {{ car.subtitle }}
             </p>
 
-            <ul class="description color-grey-darken">
+            <ul class="description color-dark-grey">
               <li v-for="fact in car.facts" :key="fact">
                 {{ fact }}
               </li>

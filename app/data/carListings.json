@@ -130,5 +130,104 @@
       "width": 2048,
       "height": 1365
     }
+  },
+  {
+    "slug": "mercedes-amg-gt-black",
+    "name": "Mercedes-AMG GT Black Series",
+    "price": "429 900 €",
+    "subtitle": "One owner · Full service history",
+    "location": "Munich, Germany",
+    "breadcrumbs": ["gridwire", "motors", "Mercedes-AMG GT Black Series"],
+    "about": "One-owner AMG GT Black Series with factory track pack and Manthey suspension calibration.",
+    "summaryStats": [
+      { "label": "YEAR", "value": "07/21" },
+      { "label": "MILEAGE", "value": "9 350 km" },
+      { "label": "GEARBOX", "value": "AMG Speedshift" },
+      { "label": "ENGINE", "value": "3.982 ccm" }
+    ],
+    "details": [
+      { "label": "Year", "value": "2021" },
+      { "label": "Displacement", "value": "3.982 ccm" },
+      { "label": "Gearbox", "value": "AMG Speedshift" },
+      { "label": "Fuel", "value": "Petrol" }
+    ],
+    "gallery": {
+      "folder": "bmw/320d",
+      "grid": [
+        "DSC_8596.jpg",
+        "DSC_8599.jpg",
+        "DSC_8602.jpg",
+        "DSC_8605.jpg",
+        "DSC_8607.jpg"
+      ],
+      "width": 2048,
+      "height": 1365
+    }
+  },
+  {
+    "slug": "mercedes-amg-gt-black",
+    "name": "Mercedes-AMG GT Black Series",
+    "price": "429 900 €",
+    "subtitle": "One owner · Full service history",
+    "location": "Munich, Germany",
+    "breadcrumbs": ["gridwire", "motors", "Mercedes-AMG GT Black Series"],
+    "about": "One-owner AMG GT Black Series with factory track pack and Manthey suspension calibration.",
+    "summaryStats": [
+      { "label": "YEAR", "value": "07/21" },
+      { "label": "MILEAGE", "value": "9 350 km" },
+      { "label": "GEARBOX", "value": "AMG Speedshift" },
+      { "label": "ENGINE", "value": "3.982 ccm" }
+    ],
+    "details": [
+      { "label": "Year", "value": "2021" },
+      { "label": "Displacement", "value": "3.982 ccm" },
+      { "label": "Gearbox", "value": "AMG Speedshift" },
+      { "label": "Fuel", "value": "Petrol" }
+    ],
+    "gallery": {
+      "folder": "bmw/320d",
+      "grid": [
+        "DSC_8596.jpg",
+        "DSC_8599.jpg",
+        "DSC_8602.jpg",
+        "DSC_8605.jpg",
+        "DSC_8607.jpg"
+      ],
+      "width": 2048,
+      "height": 1365
+    }
+  },
+  {
+    "slug": "mercedes-amg-gt-black",
+    "name": "Mercedes-AMG GT Black Series",
+    "price": "429 900 €",
+    "subtitle": "One owner · Full service history",
+    "location": "Munich, Germany",
+    "breadcrumbs": ["gridwire", "motors", "Mercedes-AMG GT Black Series"],
+    "about": "One-owner AMG GT Black Series with factory track pack and Manthey suspension calibration.",
+    "summaryStats": [
+      { "label": "YEAR", "value": "07/21" },
+      { "label": "MILEAGE", "value": "9 350 km" },
+      { "label": "GEARBOX", "value": "AMG Speedshift" },
+      { "label": "ENGINE", "value": "3.982 ccm" }
+    ],
+    "details": [
+      { "label": "Year", "value": "2021" },
+      { "label": "Displacement", "value": "3.982 ccm" },
+      { "label": "Gearbox", "value": "AMG Speedshift" },
+      { "label": "Fuel", "value": "Petrol" }
+    ],
+    "gallery": {
+      "folder": "bmw/320d",
+      "grid": [
+        "DSC_8596.jpg",
+        "DSC_8599.jpg",
+        "DSC_8602.jpg",
+        "DSC_8605.jpg",
+        "DSC_8607.jpg"
+      ],
+      "width": 2048,
+      "height": 1365
+    }
   }
 ]

@@ -7,9 +7,24 @@
 
       <Motto />
 
-      <CarItems />
+      <div>
+        <div class="container mb-48">
+          <h3 class="text-uppercase mb-8">Top offer</h3>
+          <p class="color-dark-grey">
+            Premium listings with verified history and quality documentation.
+          </p>
+        </div>
 
-      <CarItems variant="showcase" :cars="showcaseCars" />
+        <CarItems />
+      </div>
+
+      <div>
+        <div class="container mb-48">
+          <h3 class="text-uppercase">Verified MRI cars</h3>
+        </div>
+
+        <CarItems variant="showcase" :cars="showcaseCars" />
+      </div>
     </div>
   </div>
 </template>

@@ -177,7 +177,7 @@ const scrollToTop = () => {
 
       &:focus-visible,
       &:hover {
-        color: color(grey-darken);
+        color: color(dark-grey);
       }
     }
   }
