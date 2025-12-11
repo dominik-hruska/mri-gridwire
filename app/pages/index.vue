@@ -24,6 +24,10 @@
         </div>
 
         <CarItems variant="showcase" :cars="showcaseCars" />
+
+        <div class="container btn-wrapper">
+          <Button to="/motors">View all MRI Cars</Button>
+        </div>
       </div>
     </div>
   </div>
@@ -34,6 +38,7 @@ import Projects from "~/components/Projects.vue";
 import Motto from "~/components/Motto.vue";
 import CarItems from "~/components/Motors/CarItems.vue";
 import HeroSection from "~/components/HeroSection.vue";
+import Button from "~/components/Button.vue";
 
 const showcaseCars = [
   "mercedes-amg-gt-black",
@@ -41,3 +46,10 @@ const showcaseCars = [
   "mercedes-amg-gt-black",
 ] as const;
 </script>
+
+<style lang="scss" scoped>
+.btn-wrapper {
+  display: flex;
+  justify-content: center;
+}
+</style>

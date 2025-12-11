@@ -3,7 +3,11 @@
     <div class="cards" :class="{ 'cards-showcase': isShowcase }">
       <article v-for="car in displayedCars" :key="car.id" class="card">
         <div>
-          <img :src="car.image" :alt="`${car.name} photo`" class="card-img" />
+          <img
+            v-if="car.image"
+            :src="car.image"
+            :alt="`${car.name} photo`"
+            class="card-img" />
 
           <div class="p-24">
             <h4 class="mb-4 text-uppercase">{{ car.name }}</h4>
@@ -36,7 +40,6 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import heroImage from "~/assets/images/bmw/DSC_1534.jpg";
 import carListingsData from "~/data/carListings.json";
 import type { CarListing } from "~/types/motors";
 
@@ -100,14 +103,25 @@ const resolveAssetPath = (file: string) => {
   return "";
 };
 
+const isPrimaryFile = (file?: string) => {
+  if (!file) return false;
+  const filename = normalizeAssetPath(file).split("/").pop() ?? "";
+  const basename = filename.replace(/\.[^/.]+$/, "").toLowerCase();
+  return basename === "primary";
+};
+
 const findFolderImage = (folder?: string) => {
   if (!folder) return "";
   const normalizedFolder = normalizeAssetPath(folder);
-  const match = assetEntries
+  const inFolder = assetEntries
     .filter(({ relative }) => relative.startsWith(normalizedFolder))
-    .sort((a, b) => a.relative.localeCompare(b.relative))[0];
+    .sort((a, b) => a.relative.localeCompare(b.relative));
 
-  return match?.url ?? "";
+  // Prefer a file named "primary.*" inside the folder
+  const primary = inFolder.find(({ relative }) => isPrimaryFile(relative));
+  if (primary) return primary.url;
+
+  return inFolder[0]?.url ?? "";
 };
 
 const collectFacts = (listing: CarListing) => {
@@ -123,6 +137,24 @@ const collectFacts = (listing: CarListing) => {
 };
 
 const getListingImage = (listing: CarListing) => {
+  // 1) Explicit primary in gallery.all (id === "primary" or filename "primary.*")
+  const primaryFromAll = listing.gallery.all?.find(
+    (image) => image.id === "primary" || isPrimaryFile(image.file)
+  );
+  if (primaryFromAll) {
+    const resolved = resolveAssetPath(primaryFromAll.file);
+    if (resolved) return resolved;
+  }
+
+  // 2) Explicit primary string in gallery.grid
+  const primaryFromGrid = listing.gallery.grid?.find((file) =>
+    isPrimaryFile(file)
+  );
+  if (primaryFromGrid) {
+    const resolved = resolveAssetPath(primaryFromGrid);
+    if (resolved) return resolved;
+  }
+
   const gridCandidates = listing.gallery.grid ?? [];
   const manualCandidates =
     listing.gallery.all?.map((image) => image.file) ?? [];
@@ -136,7 +168,7 @@ const getListingImage = (listing: CarListing) => {
   const folderImage = findFolderImage(listing.gallery.folder);
   if (folderImage) return folderImage;
 
-  return heroImage;
+  return "";
 };
 
 const toCarCard = (listing: CarListing): CarCard => ({
