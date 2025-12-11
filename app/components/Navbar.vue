@@ -1,37 +1,101 @@
 <template>
-  <div class="nav-bar">
+  <div class="nav-bar" :class="{ 'nav-hidden': isHidden }">
     <nav class="container">
       <div class="item-border">
-        <nuxt-link to="/"
-          ><h4>
+        <NuxtLink to="/">
+          <h4>
             GRIDWIRE
             <span class="trademark">®</span>
           </h4>
-        </nuxt-link>
+        </NuxtLink>
       </div>
 
       <ul>
         <li>
           <span class="circle--outline" />
-          <nuxt-link to="/motors"><h4>MRI Motors</h4></nuxt-link>
+          <NuxtLink to="/motors"><h4>MRI Motors</h4></NuxtLink>
         </li>
-        <!-- <li>
-          <span class="circle--outline" />
-          <h4>MRI Projects</h4>
-        </li> -->
       </ul>
+
       <div class="item-border-last">
-        <span>-</span>
-        <span>-</span>
+        <button
+          class="menu-toggle"
+          type="button"
+          :aria-expanded="isMobileOpen"
+          @click="toggleMobile">
+          <span />
+          <span />
+        </button>
       </div>
     </nav>
+
+    <transition name="fade">
+      <div v-if="isMobileOpen" class="mobile-nav">
+        <NuxtLink to="/motors" class="mobile-link" @click="closeMobile">
+          MRI Motors
+        </NuxtLink>
+      </div>
+    </transition>
   </div>
 </template>
 
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref } from "vue";
+
+const isHidden = ref(false);
+const isMobileOpen = ref(false);
+const lastScroll = ref(0);
+
+const toggleMobile = () => {
+  isMobileOpen.value = !isMobileOpen.value;
+  document.body.style.overflow = isMobileOpen.value ? "hidden" : "";
+};
+
+const closeMobile = () => {
+  isMobileOpen.value = false;
+  document.body.style.overflow = "";
+};
+
+const handleScroll = () => {
+  const current = window.scrollY || document.documentElement.scrollTop;
+  if (current <= 0) {
+    isHidden.value = false;
+    lastScroll.value = 0;
+    return;
+  }
+
+  if (current > lastScroll.value && current > 100) {
+    isHidden.value = true;
+  } else {
+    isHidden.value = false;
+  }
+
+  lastScroll.value = current;
+};
+
+onMounted(() => {
+  window.addEventListener("scroll", handleScroll, { passive: true });
+});
+
+onUnmounted(() => {
+  window.removeEventListener("scroll", handleScroll);
+  document.body.style.overflow = "";
+});
+</script>
+
 <style lang="scss" scoped>
 .nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   color: color(black);
   border-bottom: pxToRem(1) solid color(black);
+  background: color(primary);
+  transition: transform 0.3s ease;
+
+  &.nav-hidden {
+    transform: translateY(-100%);
+  }
 
   nav {
     display: flex;
@@ -54,7 +118,7 @@
       padding-right: space(32);
       align-items: center;
 
-      @include media-up(lg) {
+      @include media-up(sm) {
         border-right: pxToRem(1) solid color(black);
       }
     }
@@ -66,8 +130,35 @@
       padding-left: space(32);
       align-items: center;
 
-      @include media-up(lg) {
+      @include media-up(sm) {
         display: none;
+      }
+    }
+
+    .menu-toggle {
+      all: unset;
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: pxToRem(6);
+      cursor: pointer;
+      width: pxToRem(32);
+      height: pxToRem(24);
+
+      span {
+        display: block;
+        height: pxToRem(2);
+        width: 100%;
+        background: color(black);
+        transition: transform 0.2s ease, opacity 0.2s ease;
+      }
+
+      &[aria-expanded="true"] span:first-child {
+        transform: translateY(4px) rotate(45deg);
+      }
+
+      &[aria-expanded="true"] span:last-child {
+        transform: translateY(-4px) rotate(-45deg);
       }
     }
 
@@ -81,7 +172,7 @@
       padding-left: space(32);
       border-left: pxToRem(1) solid color(black);
 
-      @include media-up(lg) {
+      @include media-up(sm) {
         display: flex;
       }
 
@@ -108,5 +199,38 @@
       }
     }
   }
+}
+
+.mobile-nav {
+  display: block;
+  position: fixed;
+  inset: pxToRem(60) 0 0 0;
+  background: color(primary);
+  border-top: pxToRem(1) solid color(black);
+  padding: space(32);
+  z-index: 15;
+
+  @include media-up(sm) {
+    display: none;
+  }
+
+  .mobile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: space(8);
+    text-transform: uppercase;
+    color: color(black);
+    text-decoration: none;
+    font-weight: $font-weight-semibold;
+  }
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>
