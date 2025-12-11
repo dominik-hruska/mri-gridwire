@@ -80,7 +80,7 @@ const scrollToTop = () => {
 
 <style lang="scss" scoped>
 .footer {
-  background: $color-primary;
+  background: $color-base;
 
   .contact-wrapper {
     margin-bottom: space(64);

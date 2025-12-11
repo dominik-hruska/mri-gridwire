@@ -2,15 +2,18 @@
   <div>
     <div class="stack">
       <div>
-        <HeroSection />
+        <!-- <HeroSection /> -->
       </div>
+
+      <Projects />
+
+      <MotorsportHero />
 
       <CarItems />
 
       <!-- <Articles /> -->
-      <MotorsportHero />
+
       <!-- <EventsList /> -->
-      <Projects />
 
       <CarItems variant="showcase" :cars="showcaseCars" />
     </div>
@@ -22,7 +25,7 @@
 import Projects from "~/components/Projects.vue";
 import MotorsportHero from "~/components/MotorsportHero.vue";
 // import EventsList from "~/components/EventsList.vue";
-import HeroSection from "~/components/MarketPlace/HeroSection.vue";
+// import HeroSection from "~/components/MarketPlace/HeroSection.vue";
 import CarItems from "~/components/MarketPlace/CarItems.vue";
 
 const showcaseCars = [

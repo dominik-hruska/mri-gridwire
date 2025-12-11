@@ -64,7 +64,7 @@ const strips = [
 
   &--front {
     transform: skewY(calc(var(--front-angle) * -1));
-    background: #e0dedb;
+    background: #cac8c5;
     padding: pxToRem(10) pxToRem(0);
 
     @include media-up(xl) {

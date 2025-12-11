@@ -6,23 +6,11 @@
           ><h4>
             GRIDWIRE
             <span class="trademark">®</span>
-          </h4></nuxt-link
-        >
+          </h4>
+        </nuxt-link>
       </div>
 
       <ul>
-        <!-- <li>
-          <span class="circle--outline" />
-          <h4>News</h4>
-        </li>
-        <li>
-          <span class="circle--outline" />
-          <h4>Events</h4>
-        </li>
-        <li>
-          <span class="circle--outline" />
-          <h4>Hubs</h4>
-        </li> -->
         <li>
           <span class="circle--outline" />
           <nuxt-link to="/marketplace"><h4>Marketplace</h4></nuxt-link>
@@ -42,9 +30,8 @@
 
 <style lang="scss" scoped>
 .nav-bar {
-  background: $color-primary;
-  color: $color-base;
-  border-bottom: pxToRem(1) solid $color-base;
+  color: $color-black;
+  border-bottom: pxToRem(1) solid $color-black;
 
   nav {
     display: flex;
@@ -67,25 +54,36 @@
       padding-right: space(32);
       align-items: center;
 
-      @include media-up(xxxl) {
-        border-right: pxToRem(1) solid $color-base;
+      @include media-up(lg) {
+        border-right: pxToRem(1) solid $color-black;
       }
     }
 
     .item-border-last {
-      border-left: pxToRem(1) solid $color-base;
+      border-left: pxToRem(1) solid $color-black;
       height: 100%;
       display: flex;
       padding-left: space(32);
       align-items: center;
+
+      @include media-up(lg) {
+        display: none;
+      }
     }
 
     ul {
       padding: 0;
       margin: 0;
       align-items: center;
-      gap: space(120);
+      gap: space(64);
       display: none;
+      height: 100%;
+      padding-left: space(32);
+      border-left: pxToRem(1) solid $color-black;
+
+      @include media-up(lg) {
+        display: flex;
+      }
 
       li {
         list-style: none;
@@ -96,7 +94,7 @@
         .circle--outline {
           width: pxToRem(6);
           height: pxToRem(6);
-          border: pxToRem(1) solid $color-base;
+          border: pxToRem(1) solid $color-black;
           background-color: transparent;
           border-radius: 50%;
           display: inline-block;
@@ -105,12 +103,8 @@
         }
 
         &:hover .circle--outline {
-          background-color: $color-base;
+          background-color: $color-black;
         }
-      }
-
-      @include media-up(xxxl) {
-        display: flex;
       }
     }
   }

@@ -1,12 +1,13 @@
 @use "sass:math";
+@use "sass:map";
 
 /// ----------------------------------------------------------------------------
 /// Design tokens shared across the project.
 /// ----------------------------------------------------------------------------
 
 // Color palette
-$color-primary: #ed1c24;
-$color-base: #fafafa;
+$color-primary: #f4f2f0;
+$color-base: #e0dedb;
 $color-black: #15151e;
 $color-grey-darken: #4e4e4d;
 
@@ -58,4 +59,59 @@ $breakpoints: (
   xxxl: 100rem,
   // 1920px
   xxxxl: 120rem
+);
+
+// Private helper to read spacing tokens without pulling in the public space() function
+@function -space($step) {
+  $value: map.get($space-scale, $step);
+
+  @if $value == null {
+    @error "Unknown spacing step `#{$step}`.";
+  }
+
+  @return $value;
+}
+
+// Heading scale tokens (fluid sizes + line-heights + margins)
+$heading-scale: (
+  h1: (
+    min: 2.125rem,
+    fluid: calc(#{2}vw + #{1}rem),
+    max: 3.375rem,
+    lh: 1.1,
+    mb: -space(48)
+  ),
+  h2: (
+    min: 1.625rem,
+    fluid: calc(#{1.4}vw + #{1}rem),
+    max: 2.5rem,
+    lh: 1.35,
+    mb: -space(48)
+  ),
+  h3: (
+    min: 1.375rem,
+    fluid: calc(#{1.2}vw + #{0.8}rem),
+    max: 2rem,
+    lh: 1.2,
+    mb: -space(24)
+  ),
+  h4: (
+    min: 1rem,
+    fluid: calc(#{0.6}vw + #{0.7}rem),
+    max: 1.25rem,
+    lh: 1.25,
+    mb: -space(24)
+  ),
+  h5: (
+    min: 0.875rem,
+    fluid: calc(#{0.5}vw + #{0.7}rem),
+    max: 1.125rem,
+    lh: 1.33,
+    mb: -space(16)
+  ),
+  h6: (
+    fixed: 1rem,
+    lh: 1.35,
+    mb: 0
+  )
 );

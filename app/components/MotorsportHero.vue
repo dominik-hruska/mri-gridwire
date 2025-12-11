@@ -15,6 +15,6 @@ h2 {
 }
 
 .description {
-  color: $color-primary;
+  color: $color-black;
 }
 </style>

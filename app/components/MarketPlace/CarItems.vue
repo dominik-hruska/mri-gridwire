@@ -1,7 +1,7 @@
 <template>
   <div class="container">
-    <h1 v-if="!isShowcase" class="text-uppercase">Verified MRI cars</h1>
-    <h2 v-else class="text-uppercase">Editor's selection from the market</h2>
+    <h3 v-if="!isShowcase" class="h2 text-uppercase">Verified MRI cars</h3>
+    <h3 v-else class="h2 text-uppercase">Editor's selection from the market</h3>
 
     <div class="cards" :class="{ 'cards-showcase': isShowcase }">
       <article v-for="car in displayedCars" :key="car.id" class="card">
@@ -42,6 +42,7 @@ import type { CarListing } from "~/types/marketplace";
 type Props = {
   variant?: "default" | "showcase";
   cars?: readonly string[];
+  limit?: number;
 };
 
 interface CarCard {
@@ -80,11 +81,14 @@ const assetMap = assetEntries.reduce<Record<string, string>>(
     acc[`images/${relative}`] = url;
     return acc;
   },
-  {},
+  {}
 );
 
 const normalizeAssetPath = (file: string) =>
-  file.replace(/\\/g, "/").replace(/^\.?\//, "").replace(/^images\//, "");
+  file
+    .replace(/\\/g, "/")
+    .replace(/^\.?\//, "")
+    .replace(/^images\//, "");
 
 const resolveAssetPath = (file: string) => {
   const normalized = normalizeAssetPath(file);
@@ -106,16 +110,21 @@ const findFolderImage = (folder?: string) => {
 };
 
 const collectFacts = (listing: CarListing) => {
-  const stats = listing.summaryStats?.map((stat) => stat.value)?.filter(Boolean);
+  const stats = listing.summaryStats
+    ?.map((stat) => stat.value)
+    ?.filter(Boolean);
   if (stats && stats.length) return stats;
 
-  const details = listing.details?.map((detail) => detail.value)?.filter(Boolean);
+  const details = listing.details
+    ?.map((detail) => detail.value)
+    ?.filter(Boolean);
   return details && details.length ? details : [];
 };
 
 const getListingImage = (listing: CarListing) => {
   const gridCandidates = listing.gallery.grid ?? [];
-  const manualCandidates = listing.gallery.all?.map((image) => image.file) ?? [];
+  const manualCandidates =
+    listing.gallery.all?.map((image) => image.file) ?? [];
   const candidates = [...gridCandidates, ...manualCandidates];
 
   for (const candidate of candidates) {
@@ -149,14 +158,16 @@ const carLookup = allCars.reduce<Record<string, CarCard>>((acc, car) => {
 const isShowcase = computed(() => props.variant === "showcase");
 
 const displayedCars = computed(() => {
-  if (!isShowcase.value) return allCars;
+  const limit = props.limit ?? (isShowcase.value ? 3 : 2);
+
+  if (!isShowcase.value) return allCars.slice(0, limit);
 
   const explicit = props.cars
     .map((id) => carLookup[id])
     .filter((car): car is CarCard => Boolean(car))
-    .slice(0, 3);
+    .slice(0, limit);
 
-  return explicit.length > 0 ? explicit : allCars.slice(0, 3);
+  return explicit.length > 0 ? explicit : allCars.slice(0, limit);
 });
 </script>
 

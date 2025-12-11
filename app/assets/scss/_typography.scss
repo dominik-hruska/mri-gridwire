@@ -1,4 +1,34 @@
+@use "sass:map";
 @use "./globals" as *;
+
+:root {
+  --h1: clamp(
+    #{map.get($heading-scale, h1, min)},
+    #{map.get($heading-scale, h1, fluid)},
+    #{map.get($heading-scale, h1, max)}
+  );
+  --h2: clamp(
+    #{map.get($heading-scale, h2, min)},
+    #{map.get($heading-scale, h2, fluid)},
+    #{map.get($heading-scale, h2, max)}
+  );
+  --h3: clamp(
+    #{map.get($heading-scale, h3, min)},
+    #{map.get($heading-scale, h3, fluid)},
+    #{map.get($heading-scale, h3, max)}
+  );
+  --h4: clamp(
+    #{map.get($heading-scale, h4, min)},
+    #{map.get($heading-scale, h4, fluid)},
+    #{map.get($heading-scale, h4, max)}
+  );
+  --h5: clamp(
+    #{map.get($heading-scale, h5, min)},
+    #{map.get($heading-scale, h5, fluid)},
+    #{map.get($heading-scale, h5, max)}
+  );
+  --h6: #{map.get($heading-scale, h6, fixed)};
+}
 
 html {
   font-family: $font-body;

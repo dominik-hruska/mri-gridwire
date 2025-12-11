@@ -1,72 +1,50 @@
+@use "sass:map";
 @use "./globals" as *;
 
-// TODO: configure the headings for better performance
 h1,
 .h1 {
   margin-top: 0;
-  margin-bottom: space(48);
-  font-size: pxToRem(54);
-  line-height: 1.1;
-
-  @include media-up(xl) {
-    font-size: pxToRem(54);
-  }
+  margin-bottom: map.get($heading-scale, h1, mb);
+  font-size: var(--h1);
+  line-height: map.get($heading-scale, h1, lh);
 }
 
 h2,
 .h2 {
   margin-top: 0;
-  margin-bottom: space(48);
-  font-size: pxToRem(32);
-  line-height: 1.35;
-
-  @include media-up(xl) {
-    font-size: pxToRem(40);
-    line-height: 1.43;
-  }
+  margin-bottom: map.get($heading-scale, h2, mb);
+  font-size: var(--h2);
+  line-height: map.get($heading-scale, h2, lh);
 }
 
 h3,
 .h3 {
   margin-top: 0;
-  margin-bottom: space(24);
-  font-size: pxToRem(32);
-  line-height: 1.2;
-
-  @include media-up(xl) {
-    font-size: pxToRem(48);
-    margin-bottom: space(32);
-  }
+  margin-bottom: map.get($heading-scale, h3, mb);
+  font-size: var(--h3);
+  line-height: map.get($heading-scale, h3, lh);
 }
 
 h4,
 .h4 {
   margin-top: 0;
-  margin-bottom: space(24);
-  font-size: pxToRem(14);
-  line-height: 1.25;
-
-  @include media-up(xl) {
-    font-size: pxToRem(20);
-  }
+  margin-bottom: map.get($heading-scale, h4, mb);
+  font-size: var(--h4);
+  line-height: map.get($heading-scale, h4, lh);
 }
 
 h5,
 .h5 {
   margin-top: 0;
-  margin-bottom: space(16);
-  font-size: pxToRem(18);
-  line-height: 1.33;
-
-  @include media-up(xl) {
-    font-size: pxToRem(24);
-  }
+  margin-bottom: map.get($heading-scale, h5, mb);
+  font-size: var(--h5);
+  line-height: map.get($heading-scale, h5, lh);
 }
 
 h6,
 .h6 {
   margin-top: 0;
-  margin-bottom: 0;
-  font-size: pxToRem(16);
-  line-height: 1.35;
+  margin-bottom: map.get($heading-scale, h6, mb);
+  font-size: var(--h6);
+  line-height: map.get($heading-scale, h6, lh);
 }

@@ -1,6 +1,6 @@
 <template>
   <div class="pt-48 pb-120">
-    <CarItems />
+    <CarItems :limit="Infinity" />
 
     <NuxtLink to="/">Back to homepage</NuxtLink>
   </div>
