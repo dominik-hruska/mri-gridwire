@@ -33,10 +33,9 @@ const props = withDefaults(
   justify-content: center;
   gap: space(8);
   color: color(black);
-  padding: pxToRem(10) space(16);
+  padding: space(16) space(24);
   font-weight: $font-weight-medium;
   font-family: $font-body;
-  border-radius: 4px;
   border: pxToRem(1) solid #cac8c5;
   cursor: pointer;
   background: transparent;
