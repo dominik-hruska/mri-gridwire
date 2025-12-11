@@ -1,6 +1,6 @@
 <template>
   <div class="container">
-    <h2 class="h1">This is the world of motorsport at your disposal</h2>
+    <h2>This is the world of motorsport at your disposal</h2>
     <p class="description">
       The ultimate motorsport registry. Worldwide Events, News, Hub, Marketplace
       and Own Projects

@@ -7,5 +7,5 @@
 </template>
 
 <script lang="ts" setup>
-import CarItems from "~/components/MarketPlace/CarItems.vue";
+import CarItems from "~/components/Motors/CarItems.vue";
 </script>

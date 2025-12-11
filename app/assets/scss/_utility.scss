@@ -1,5 +1,6 @@
 @use "./globals" as *;
 @use "sass:map";
+@use "sass:string";
 
 *,
 *::before,
@@ -107,7 +108,7 @@ a {
 
 // Text color utilities from the palette
 @each $name, $value in $colors {
-  $class-name: unquote($name);
+  $class-name: string.unquote($name);
 
   .color-#{$class-name} {
     color: $value;

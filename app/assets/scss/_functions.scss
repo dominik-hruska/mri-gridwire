@@ -1,6 +1,7 @@
 @use "sass:list";
 @use "sass:map";
 @use "sass:meta";
+@use "sass:string";
 @use "./variables" as vars;
 @use "sass:math";
 
@@ -29,7 +30,7 @@
 }
 
 @function color($name) {
-  $key: if(type-of($name) == "string", unquote($name), meta.inspect($name));
+  $key: if(type-of($name) == "string", string.unquote($name), meta.inspect($name));
   $value: map.get(vars.$colors, $key);
 
   @if $value == null {

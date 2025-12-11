@@ -30,7 +30,7 @@
             </ul>
             <ul>
               <h6>Title</h6>
-              <li><a href="#">Marketplace</a></li>
+              <li><a href="#">MRI Motors</a></li>
               <li><a href="#">Terms</a></li>
               <li><a href="#">Policy</a></li>
             </ul>

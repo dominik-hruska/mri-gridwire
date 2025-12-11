@@ -3,7 +3,7 @@
     <div
       v-if="gridGalleryTiles.length"
       class="grid-gallery"
-      id="marketplace-grid-gallery">
+      id="motors-grid-gallery">
       <button
         v-for="(tile, index) in gridGalleryTiles"
         :key="tile.id"
@@ -66,7 +66,7 @@
         Viewing car with slug: <strong>{{ route.params.slug }}</strong>
       </p>
 
-      <NuxtLink to="/marketplace">Back to marketplace</NuxtLink>
+      <NuxtLink to="/motors">Back to motors</NuxtLink>
     </div>
 
     <CarItems variant="showcase" :cars="showcaseCars" />
@@ -74,7 +74,7 @@
 
   <div v-else class="pb-120 container">
     <p>Vehicle not found.</p>
-    <NuxtLink to="/marketplace">Back to marketplace</NuxtLink>
+    <NuxtLink to="/motors">Back to motors</NuxtLink>
   </div>
 </template>
 
@@ -90,9 +90,9 @@ import {
 import type PhotoSwipeLightbox from "photoswipe/lightbox";
 import "photoswipe/dist/photoswipe.css";
 
-import CarItems from "~/components/MarketPlace/CarItems.vue";
+import CarItems from "~/components/Motors/CarItems.vue";
 import carListingsData from "~/data/carListings.json";
-import type { CarListing } from "~/types/marketplace";
+import type { CarListing } from "~/types/motors";
 import "~/assets/scss/photoswipe-overrides.scss";
 
 type PhotoSwipeLightboxCtor = typeof import("photoswipe/lightbox").default;
@@ -247,8 +247,8 @@ const breadcrumbLabel = computed(() => {
     return crumbs.join(" > ");
   }
   return listing.value
-    ? `gridwire > marketplace > ${listing.value.name}`
-    : "gridwire > marketplace";
+    ? `gridwire > motors > ${listing.value.name}`
+    : "gridwire > motors";
 });
 
 const summaryStats = computed(() => listing.value?.summaryStats ?? []);
@@ -271,7 +271,7 @@ const resolveAssetPath = (file: string) => {
   }
 
   if (import.meta.dev) {
-    console.warn(`[marketplace] Missing asset for ${file}`);
+    console.warn(`[motors] Missing asset for ${file}`);
   }
 
   return "";

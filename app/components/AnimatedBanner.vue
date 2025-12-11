@@ -74,7 +74,7 @@ const strips = [
 
   &--back {
     transform: skewY(calc(var(--back-angle) * -1));
-    background: color(black);
+    background: color(dark-green);
     color: color(base);
     padding: pxToRem(10) pxToRem(0);
 

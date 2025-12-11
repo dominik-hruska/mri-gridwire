@@ -1,7 +1,7 @@
 <template>
   <div class="container">
-    <h3 v-if="!isShowcase" class="h2 text-uppercase">Verified MRI cars</h3>
-    <h3 v-else class="h2 text-uppercase">Editor's selection from the market</h3>
+    <h3 v-if="!isShowcase" class="text-uppercase">Verified MRI cars</h3>
+    <h3 v-else class="text-uppercase">Editor's selection from the market</h3>
 
     <div class="cards" :class="{ 'cards-showcase': isShowcase }">
       <article v-for="car in displayedCars" :key="car.id" class="card">
@@ -28,8 +28,8 @@
           </div>
           <NuxtLink
             class="detail py-24 px-48 text-uppercase"
-            :to="`/marketplace/${car.slug}`">
-            Detail
+            :to="`/motors/${car.slug}`">
+            <h6>Detail</h6>
           </NuxtLink>
         </div>
       </article>
@@ -41,7 +41,7 @@
 import { computed } from "vue";
 import heroImage from "~/assets/images/bmw/DSC_1534.jpg";
 import carListingsData from "~/data/carListings.json";
-import type { CarListing } from "~/types/marketplace";
+import type { CarListing } from "~/types/motors";
 
 type Props = {
   variant?: "default" | "showcase";
@@ -220,6 +220,36 @@ const displayedCars = computed(() => {
 
       .detail {
         border-left: pxToRem(1) solid #cac8c5;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        color: color(black);
+        text-decoration: none;
+        background: transparent;
+        transition: color 0.2s ease, border-color 0.25s ease;
+
+        &::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: color(dark-green);
+          transform: scaleX(0);
+          transform-origin: left;
+          transition: transform 0.25s ease;
+          z-index: -1;
+        }
+
+        &:hover,
+        &:focus-visible {
+          color: color(base);
+
+          &::before {
+            transform: scaleX(1);
+          }
+        }
       }
     }
   }

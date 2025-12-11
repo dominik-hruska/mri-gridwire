@@ -5,9 +5,8 @@
     "price": "244 900 €",
     "subtitle": "V12 VANTAGE S · Full Carbon",
     "location": "Prague, Czech Republic",
-    "breadcrumbs": ["gridwire", "marketplace", "BMW M2"],
-    "about":
-      "Interested in this vehicle? Get in touch and we’ll provide full documentation including complete photo gallery and service history.",
+    "breadcrumbs": ["gridwire", "motors", "BMW M2"],
+    "about": "Interested in this vehicle? Get in touch and we’ll provide full documentation including complete photo gallery and service history.",
     "summaryStats": [
       { "label": "YEAR", "value": "06/14" },
       { "label": "MILEAGE", "value": "36 900 km" },
@@ -39,9 +38,8 @@
     "price": "349 900 €",
     "subtitle": "Track package · Ceramic brakes",
     "location": "Brno, Czech Republic",
-    "breadcrumbs": ["gridwire", "marketplace", "Porsche 911 GT3 RS"],
-    "about":
-      "Single-owner GT3 RS with a full record of Porsche Exclusive service history. Ready for both road and circuit use.",
+    "breadcrumbs": ["gridwire", "motors", "Porsche 911 GT3 RS"],
+    "about": "Single-owner GT3 RS with a full record of Porsche Exclusive service history. Ready for both road and circuit use.",
     "summaryStats": [
       { "label": "YEAR", "value": "03/19" },
       { "label": "MILEAGE", "value": "18 200 km" },
@@ -73,9 +71,8 @@
     "price": "219 900 €",
     "subtitle": "Quattro · Carbon interior",
     "location": "Vienna, Austria",
-    "breadcrumbs": ["gridwire", "marketplace", "Audi R8 Performance"],
-    "about":
-      "Collector-grade R8 Performance in Daytona Grey. EU-spec with full ceramic brakes and Bang & Olufsen sound.",
+    "breadcrumbs": ["gridwire", "motors", "Audi R8 Performance"],
+    "about": "Collector-grade R8 Performance in Daytona Grey. EU-spec with full ceramic brakes and Bang & Olufsen sound.",
     "summaryStats": [
       { "label": "YEAR", "value": "11/20" },
       { "label": "MILEAGE", "value": "22 540 km" },
@@ -107,9 +104,8 @@
     "price": "429 900 €",
     "subtitle": "One owner · Full service history",
     "location": "Munich, Germany",
-    "breadcrumbs": ["gridwire", "marketplace", "Mercedes-AMG GT Black Series"],
-    "about":
-      "One-owner AMG GT Black Series with factory track pack and Manthey suspension calibration.",
+    "breadcrumbs": ["gridwire", "motors", "Mercedes-AMG GT Black Series"],
+    "about": "One-owner AMG GT Black Series with factory track pack and Manthey suspension calibration.",
     "summaryStats": [
       { "label": "YEAR", "value": "07/21" },
       { "label": "MILEAGE", "value": "9 350 km" },

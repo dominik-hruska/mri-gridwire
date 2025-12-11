@@ -1,19 +1,13 @@
 <template>
   <div>
     <div class="stack">
-      <div>
-        <!-- <HeroSection /> -->
-      </div>
+      <HeroSection class="pt-120" />
 
       <Projects />
 
-      <MotorsportHero />
+      <Motto />
 
       <CarItems />
-
-      <!-- <Articles /> -->
-
-      <!-- <EventsList /> -->
 
       <CarItems variant="showcase" :cars="showcaseCars" />
     </div>
@@ -21,12 +15,10 @@
 </template>
 
 <script lang="ts" setup>
-// import Articles from "~/components/Articles.vue";
 import Projects from "~/components/Projects.vue";
-import MotorsportHero from "~/components/MotorsportHero.vue";
-// import EventsList from "~/components/EventsList.vue";
-// import HeroSection from "~/components/MarketPlace/HeroSection.vue";
-import CarItems from "~/components/MarketPlace/CarItems.vue";
+import Motto from "~/components/Motto.vue";
+import CarItems from "~/components/Motors/CarItems.vue";
+import HeroSection from "~/components/HeroSection.vue";
 
 const showcaseCars = [
   "mercedes-amg-gt-black",

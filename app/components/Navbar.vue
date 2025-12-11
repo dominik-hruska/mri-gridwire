@@ -13,12 +13,12 @@
       <ul>
         <li>
           <span class="circle--outline" />
-          <nuxt-link to="/marketplace"><h4>Marketplace</h4></nuxt-link>
+          <nuxt-link to="/motors"><h4>MRI Motors</h4></nuxt-link>
         </li>
-        <li>
+        <!-- <li>
           <span class="circle--outline" />
           <h4>MRI Projects</h4>
-        </li>
+        </li> -->
       </ul>
       <div class="item-border-last">
         <span>-</span>
