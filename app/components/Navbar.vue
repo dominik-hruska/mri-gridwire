@@ -150,15 +150,18 @@ onUnmounted(() => {
         height: pxToRem(2);
         width: 100%;
         background: color(black);
-        transition: transform 0.2s ease, opacity 0.2s ease;
+        transition: transform 0.25s ease, opacity 0.2s ease,
+          background-color 0.25s ease;
       }
 
       &[aria-expanded="true"] span:first-child {
         transform: translateY(4px) rotate(45deg);
+        background: color(black);
       }
 
       &[aria-expanded="true"] span:last-child {
         transform: translateY(-4px) rotate(-45deg);
+        background: color(black);
       }
     }
 

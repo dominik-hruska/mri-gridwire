@@ -33,13 +33,22 @@ const props = withDefaults(
   justify-content: center;
   gap: space(8);
   color: color(black);
-  padding: pxToRem(6) space(16);
+  padding: pxToRem(10) space(16);
   font-weight: $font-weight-medium;
   font-family: $font-body;
   border-radius: 4px;
-  border: pxToRem(1) solid #dad6cf;
+  border: pxToRem(1) solid #cac8c5;
   cursor: pointer;
   background: transparent;
   text-decoration: none;
+  transition: color 0.2s ease, background-color 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: color(black);
+    color: color(base);
+    border-color: color(black);
+  }
 }
 </style>

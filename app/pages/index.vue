@@ -26,7 +26,7 @@
         <CarItems variant="showcase" :cars="showcaseCars" />
 
         <div class="container btn-wrapper">
-          <Button to="/motors">View all MRI Cars</Button>
+          <Button to="/motors">Show more MRI Cars</Button>
         </div>
       </div>
     </div>
@@ -51,5 +51,6 @@ const showcaseCars = [
 .btn-wrapper {
   display: flex;
   justify-content: center;
+  padding-top: pxToRem(32);
 }
 </style>
