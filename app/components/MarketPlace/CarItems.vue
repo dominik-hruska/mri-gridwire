@@ -5,17 +5,21 @@
 
     <div class="cards" :class="{ 'cards-showcase': isShowcase }">
       <article v-for="car in displayedCars" :key="car.id" class="card">
-        <img :src="car.image" :alt="`${car.name} photo`" class="card-img" />
+        <div>
+          <img :src="car.image" :alt="`${car.name} photo`" class="card-img" />
 
-        <div class="p-24">
-          <h4 class="title">{{ car.name }}</h4>
-          <p class="mb-16">{{ car.subtitle }}</p>
+          <div class="p-24">
+            <h4 class="mb-4 text-uppercase">{{ car.name }}</h4>
+            <p class="mb-16 text-uppercase color-grey-darken">
+              {{ car.subtitle }}
+            </p>
 
-          <ul class="description">
-            <li v-for="fact in car.facts" :key="fact">
-              {{ fact }}
-            </li>
-          </ul>
+            <ul class="description color-grey-darken">
+              <li v-for="fact in car.facts" :key="fact">
+                {{ fact }}
+              </li>
+            </ul>
+          </div>
         </div>
 
         <div class="info-wrapper">
@@ -174,28 +178,26 @@ const displayedCars = computed(() => {
 <style lang="scss" scoped>
 .cards {
   display: grid;
-  gap: space(48) space(8);
+  gap: space(32) space(8);
 
   @include media-up(md) {
     grid-template-columns: repeat(2, 1fr);
   }
 
   &.cards-showcase {
-    @include media-up(md) {
+    @include media-up(lg) {
       grid-template-columns: repeat(3, 1fr);
     }
   }
 
   .card {
+    display: inline-flex;
+    justify-content: space-between;
+    flex-direction: column;
     border: pxToRem(1) solid #cac8c5;
 
     .card-img {
       width: 100%;
-    }
-
-    .title {
-      color: $color-grey-darken;
-      text-transform: uppercase;
     }
 
     .description {
@@ -203,7 +205,7 @@ const displayedCars = computed(() => {
       padding: 0;
       display: flex;
       flex-wrap: wrap;
-      gap: space(24);
+      gap: space(4) space(16);
       list-style: none;
     }
 

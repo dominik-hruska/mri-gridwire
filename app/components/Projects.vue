@@ -24,15 +24,15 @@
 
   .project {
     padding: space(24);
-    background: $color-grey-darken;
-    color: $color-base;
+    background: color(grey-darken);
+    color: color(base);
 
     &.p2 {
-      background: $color-black;
+      background: color(black);
     }
 
     &.p3 {
-      background: $color-grey-darken;
+      background: color(grey-darken);
     }
 
     h6 {

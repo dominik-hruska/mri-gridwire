@@ -80,7 +80,7 @@ const scrollToTop = () => {
 
 <style lang="scss" scoped>
 .footer {
-  background: $color-base;
+  background: color(base);
 
   .contact-wrapper {
     margin-bottom: space(64);
@@ -160,7 +160,7 @@ const scrollToTop = () => {
   }
 
   hr {
-    border: pxToRem(2) solid $color-black;
+    border: pxToRem(2) solid color(black);
   }
 
   .footer-bottom {
@@ -177,7 +177,7 @@ const scrollToTop = () => {
 
       &:focus-visible,
       &:hover {
-        color: $color-base;
+        color: color(grey-darken);
       }
     }
   }

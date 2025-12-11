@@ -1,4 +1,5 @@
 @use "./globals" as *;
+@use "sass:map";
 
 *,
 *::before,
@@ -13,7 +14,7 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: $color-primary;
+  background: color(primary);
 }
 
 .container {
@@ -101,5 +102,14 @@ a {
 
   .py-#{$step} {
     padding-block: space($step);
+  }
+}
+
+// Text color utilities from the palette
+@each $name, $value in $colors {
+  $class-name: unquote($name);
+
+  .color-#{$class-name} {
+    color: $value;
   }
 }

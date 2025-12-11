@@ -18,7 +18,7 @@
 <style lang="scss" scoped>
 .wrapper {
   h2 {
-    color: $color-primary;
+    color: color(primary);
   }
 
   .caption {

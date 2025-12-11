@@ -74,7 +74,7 @@ import Button from "./Button.vue";
 <style lang="scss" scoped>
 h2 {
   text-transform: uppercase;
-  color: $color-primary;
+  color: color(primary);
 }
 
 .filter-title,
@@ -90,14 +90,14 @@ h2 {
 
 .events {
   display: grid;
-  color: $color-primary;
+  color: color(primary);
 
   a {
     padding: pxToRem(12) 0;
-    border-top: 1px solid $color-primary;
+    border-top: 1px solid color(primary);
 
     &.last-event {
-      border-bottom: 1px solid $color-primary;
+      border-bottom: 1px solid color(primary);
     }
   }
 

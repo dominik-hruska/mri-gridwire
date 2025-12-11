@@ -6,10 +6,12 @@
 /// ----------------------------------------------------------------------------
 
 // Color palette
-$color-primary: #f4f2f0;
-$color-base: #e0dedb;
-$color-black: #15151e;
-$color-grey-darken: #4e4e4d;
+$colors: (
+  "primary": #f4f2f0,
+  "base": #e0dedb,
+  "black": #15151e,
+  "grey-darken": #4e4e4d,
+);
 
 // Typography stacks
 $font-primary: "Poppins", system-ui, -apple-system, BlinkMacSystemFont,
@@ -79,39 +81,39 @@ $heading-scale: (
     fluid: calc(#{2}vw + #{1}rem),
     max: 3.375rem,
     lh: 1.1,
-    mb: -space(48)
+    mb: -space(48),
   ),
   h2: (
     min: 1.625rem,
     fluid: calc(#{1.4}vw + #{1}rem),
     max: 2.5rem,
     lh: 1.35,
-    mb: -space(48)
+    mb: -space(48),
   ),
   h3: (
     min: 1.375rem,
     fluid: calc(#{1.2}vw + #{0.8}rem),
     max: 2rem,
     lh: 1.2,
-    mb: -space(24)
+    mb: -space(24),
   ),
   h4: (
     min: 1rem,
     fluid: calc(#{0.6}vw + #{0.7}rem),
     max: 1.25rem,
     lh: 1.25,
-    mb: -space(24)
+    mb: -space(24),
   ),
   h5: (
     min: 0.875rem,
     fluid: calc(#{0.5}vw + #{0.7}rem),
     max: 1.125rem,
     lh: 1.33,
-    mb: -space(16)
+    mb: -space(16),
   ),
   h6: (
     fixed: 1rem,
     lh: 1.35,
-    mb: 0
-  )
+    mb: 0,
+  ),
 );

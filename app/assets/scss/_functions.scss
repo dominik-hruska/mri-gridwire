@@ -1,5 +1,6 @@
 @use "sass:list";
 @use "sass:map";
+@use "sass:meta";
 @use "./variables" as vars;
 @use "sass:math";
 
@@ -22,6 +23,17 @@
 
   @if $value == null {
     @error "Unknown breakpoint `#{$name}`. Available keys: #{list.join(map.keys(vars.$breakpoints), ', ')}.";
+  }
+
+  @return $value;
+}
+
+@function color($name) {
+  $key: if(type-of($name) == "string", unquote($name), meta.inspect($name));
+  $value: map.get(vars.$colors, $key);
+
+  @if $value == null {
+    @error "Unknown color `#{$key}`. Available colors: #{list.join(map.keys(vars.$colors), ', ')}.";
   }
 
   @return $value;

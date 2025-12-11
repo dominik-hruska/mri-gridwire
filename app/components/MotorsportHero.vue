@@ -11,10 +11,10 @@
 <style lang="scss" scoped>
 h2 {
   text-transform: uppercase;
-  color: $color-black;
+  color: color(black);
 }
 
 .description {
-  color: $color-black;
+  color: color(black);
 }
 </style>

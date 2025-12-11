@@ -18,7 +18,7 @@ const props = withDefaults(
 
 <style lang="scss" scoped>
 button {
-  color: $color-primary;
+  color: color(primary);
   padding: pxToRem(6) space(16);
   font-weight: $font-weight-medium;
   font-family: $font-body;

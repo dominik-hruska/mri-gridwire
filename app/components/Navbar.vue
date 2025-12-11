@@ -30,8 +30,8 @@
 
 <style lang="scss" scoped>
 .nav-bar {
-  color: $color-black;
-  border-bottom: pxToRem(1) solid $color-black;
+  color: color(black);
+  border-bottom: pxToRem(1) solid color(black);
 
   nav {
     display: flex;
@@ -55,12 +55,12 @@
       align-items: center;
 
       @include media-up(lg) {
-        border-right: pxToRem(1) solid $color-black;
+        border-right: pxToRem(1) solid color(black);
       }
     }
 
     .item-border-last {
-      border-left: pxToRem(1) solid $color-black;
+      border-left: pxToRem(1) solid color(black);
       height: 100%;
       display: flex;
       padding-left: space(32);
@@ -79,7 +79,7 @@
       display: none;
       height: 100%;
       padding-left: space(32);
-      border-left: pxToRem(1) solid $color-black;
+      border-left: pxToRem(1) solid color(black);
 
       @include media-up(lg) {
         display: flex;
@@ -94,7 +94,7 @@
         .circle--outline {
           width: pxToRem(6);
           height: pxToRem(6);
-          border: pxToRem(1) solid $color-black;
+          border: pxToRem(1) solid color(black);
           background-color: transparent;
           border-radius: 50%;
           display: inline-block;
@@ -103,7 +103,7 @@
         }
 
         &:hover .circle--outline {
-          background-color: $color-black;
+          background-color: color(black);
         }
       }
     }

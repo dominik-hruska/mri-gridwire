@@ -60,7 +60,7 @@ const strips = [
 .marquee-inner {
   width: 100%;
   overflow: hidden;
-  border: pxToRem(2) solid $color-black;
+  border: pxToRem(2) solid color(black);
 
   &--front {
     transform: skewY(calc(var(--front-angle) * -1));
@@ -74,8 +74,8 @@ const strips = [
 
   &--back {
     transform: skewY(calc(var(--back-angle) * -1));
-    background: $color-black;
-    color: $color-base;
+    background: color(black);
+    color: color(base);
     padding: pxToRem(10) pxToRem(0);
 
     @include media-up(xl) {
