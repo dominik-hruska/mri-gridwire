@@ -1,9 +1,6 @@
 <template>
   <div v-if="listing" class="pb-120">
-    <div
-      v-if="gridGalleryTiles.length"
-      class="grid-gallery"
-      id="motors-grid-gallery">
+    <div v-if="gridGalleryTiles.length" class="grid-gallery mb-24">
       <button
         v-for="(tile, index) in gridGalleryTiles"
         :key="tile.id"
@@ -24,51 +21,51 @@
       </button>
     </div>
 
-    <div class="container">
-      <p class="breadcrumbs">{{ breadcrumbLabel }}</p>
+    <div class="container mb-120">
+      <div>
+        <p class="breadcrumbs">{{ breadcrumbLabel }}</p>
 
-      <div class="listing-header">
         <div>
-          <h2 class="mb-0">{{ listing.name }}</h2>
-          <h2 class="mb-0">{{ listing.price }}</h2>
+          <div class="mb-32">
+            <div class="top-header mb-8">
+              <h3 class="mb-0">{{ listing.name }}</h3>
+              <h3 class="mb-0">{{ listing.price }}</h3>
+            </div>
+
+            <p class="text-uppercase color-dark-grey mb-32">
+              {{ listing.subtitle }}
+            </p>
+
+            <p class="color-dark-grey">{{ listing.location }}</p>
+          </div>
+
+          <div v-if="summaryStats.length" class="listing-stats mb-32">
+            <div v-for="stat in summaryStats" :key="stat.label">
+              <h5 class="mb-8 text-uppercase">{{ stat.value }}</h5>
+              <p class="mb-0 color-dark-grey">{{ stat.label }}</p>
+            </div>
+          </div>
+
+          <div class="mb-32">
+            <h5 class="text-uppercase">About this car</h5>
+            <p class="color-dark-grey">{{ listing.about }}</p>
+          </div>
+
+          <div v-if="detailStats.length" class="car-details">
+            <h5 class="text-uppercase">Car details</h5>
+
+            <div v-for="detail in detailStats" :key="detail.label" class="desc">
+              <p>{{ detail.label }}</p>
+              <p class="value">{{ detail.value }}</p>
+            </div>
+          </div>
         </div>
-        <p>{{ listing.subtitle }}</p>
-        <p>{{ listing.location }}</p>
       </div>
-
-      <div v-if="summaryStats.length" class="listing-stats">
-        <div v-for="stat in summaryStats" :key="stat.label">
-          <h5>{{ stat.value }}</h5>
-          <h5>{{ stat.label }}</h5>
-        </div>
-      </div>
-
-      <div class="listing-about">
-        <h5>About this car</h5>
-        <p>{{ listing.about }}</p>
-      </div>
-
-      <div v-if="detailStats.length" class="listing-details">
-        <h5>Car details</h5>
-
-        <div
-          v-for="detail in detailStats"
-          :key="detail.label"
-          class="listing-detail-row">
-          <p>{{ detail.label }}</p>
-          <p>{{ detail.value }}</p>
-        </div>
-      </div>
-
-      <div class="mb-120"></div>
-
-      <p>
-        Viewing car with slug: <strong>{{ route.params.slug }}</strong>
-      </p>
-
-      <NuxtLink to="/motors">Back to motors</NuxtLink>
     </div>
 
+    <div class="container mb-48">
+      <h3 class="text-uppercase">You may also like</h3>
+    </div>
     <CarItems variant="showcase" :cars="showcaseCars" />
   </div>
 
@@ -519,7 +516,38 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+.top-header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.listing-stats {
+  display: flex;
+  justify-content: space-between;
+  border-top: pxToRem(1) solid #cac8c5;
+  border-bottom: pxToRem(1) solid #cac8c5;
+  padding: space(32) pxToRem(0);
+}
+
+.car-details {
+  padding-top: space(32);
+  border-top: pxToRem(1) solid #cac8c5;
+
+  .desc {
+    display: grid;
+    grid-template-columns: pxToRem(200) 1fr;
+    gap: space(24);
+    border-bottom: pxToRem(1) solid #cac8c5;
+    padding-bottom: space(8);
+    margin-bottom: space(32);
+
+    .value {
+      font-weight: $font-weight-medium;
+    }
+  }
+}
+
 .grid-gallery {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -561,7 +589,7 @@ onBeforeUnmount(() => {
   padding: 10px 18px;
   font-size: 0.85rem;
   font-weight: 600;
-  background: red;
+  background: color(white);
   text-transform: uppercase;
 }
 
@@ -571,50 +599,6 @@ onBeforeUnmount(() => {
   letter-spacing: 0.08em;
   color: #6b7280;
   margin-bottom: 24px;
-}
-
-.listing-header > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  justify-content: space-between;
-  align-items: baseline;
-}
-
-.listing-header p {
-  margin-bottom: 0.25rem;
-  color: #4b5563;
-}
-
-.listing-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 16px;
-  margin: 32px 0;
-}
-
-.listing-stats div {
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 16px;
-  text-transform: uppercase;
-  text-align: center;
-}
-
-.listing-about,
-.listing-details {
-  margin-bottom: 32px;
-}
-
-.listing-detail-row {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid #e5e7eb;
-  padding: 12px 0;
-}
-
-.listing-detail-row:first-of-type {
-  border-top: 1px solid #e5e7eb;
 }
 
 @media (max-width: 1024px) {
