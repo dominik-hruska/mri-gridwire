@@ -1,12 +1,20 @@
 <template>
-  <NuxtLink v-if="props.to" :to="props.to" class="btn" v-bind="$attrs">
-    <span class="btn__label">
+  <NuxtLink
+    v-if="props.to"
+    :to="props.to"
+    :class="['btn', { 'btn--black': props.black }]"
+    v-bind="$attrs">
+    <span>
       <slot />
     </span>
     <span v-if="props.isIcon" class="ms-8">⏷</span>
   </NuxtLink>
-  <button v-else type="button" class="btn" v-bind="$attrs">
-    <span class="btn__label">
+  <button
+    v-else
+    type="button"
+    :class="['btn', { 'btn--black': props.black }]"
+    v-bind="$attrs">
+    <span>
       <slot />
     </span>
     <span v-if="props.isIcon" class="ms-8">⏷</span>
@@ -18,10 +26,12 @@ const props = withDefaults(
   defineProps<{
     to?: string;
     isIcon?: boolean;
+    black?: boolean;
   }>(),
   {
     to: undefined,
     isIcon: false,
+    black: false,
   }
 );
 </script>
@@ -33,7 +43,7 @@ const props = withDefaults(
   justify-content: center;
   gap: space(8);
   color: color(black);
-  padding: space(16) space(24);
+  padding: space(16) space(48);
   font-weight: $font-weight-medium;
   font-family: $font-body;
   border: pxToRem(1) solid #cac8c5;
@@ -48,6 +58,19 @@ const props = withDefaults(
     background: color(black);
     color: color(base);
     border-color: color(black);
+  }
+
+  &.btn--black {
+    background: color(black);
+    color: color(base);
+    border-color: color(black);
+
+    &:hover,
+    &:focus-visible {
+      background: transparent;
+      color: color(black);
+      border-color: color(black);
+    }
   }
 }
 </style>

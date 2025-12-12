@@ -21,10 +21,16 @@
       </button>
     </div>
 
-    <div class="container mb-120">
-      <div>
-        <p class="breadcrumbs">{{ breadcrumbLabel }}</p>
+    <p class="breadcrumbs container">
+      <NuxtLink to="/">gridwire</NuxtLink>
+      <span class="separator">></span>
+      <NuxtLink to="/motors">motors</NuxtLink>
+      <span class="separator">></span>
+      <span>{{ listing?.name }}</span>
+    </p>
 
+    <div class="wrapper container mb-120">
+      <div>
         <div>
           <div class="mb-32">
             <div class="top-header mb-8">
@@ -54,12 +60,29 @@
           <div v-if="detailStats.length" class="car-details">
             <h5 class="text-uppercase">Car details</h5>
 
-            <div v-for="detail in detailStats" :key="detail.label" class="desc">
+            <div
+              v-for="detail in visibleDetails"
+              :key="detail.label"
+              class="desc">
               <p>{{ detail.label }}</p>
               <p class="value">{{ detail.value }}</p>
             </div>
+
+            <span
+              v-if="hasMoreDetails"
+              class="details-toggle"
+              role="button"
+              tabindex="0"
+              @click="toggleDetails"
+              @keyup.enter="toggleDetails">
+              {{ detailToggleLabel }}
+            </span>
           </div>
         </div>
+      </div>
+
+      <div class="sidebar">
+        <Button black @click="sendMail">contact seller</Button>
       </div>
     </div>
 
@@ -91,6 +114,7 @@ import CarItems from "~/components/Motors/CarItems.vue";
 import carListingsData from "~/data/carListings.json";
 import type { CarListing } from "~/types/motors";
 import "~/assets/scss/photoswipe-overrides.scss";
+import Button from "~/components/Button.vue";
 
 type PhotoSwipeLightboxCtor = typeof import("photoswipe/lightbox").default;
 
@@ -238,18 +262,25 @@ const listing = computed<CarListing | null>(() => {
   return listings.find((entry) => entry.slug === slug) ?? fallbackListing;
 });
 
-const breadcrumbLabel = computed(() => {
-  const crumbs = listing.value?.breadcrumbs;
-  if (crumbs && crumbs.length) {
-    return crumbs.join(" > ");
-  }
-  return listing.value
-    ? `gridwire > motors > ${listing.value.name}`
-    : "gridwire > motors";
-});
-
 const summaryStats = computed(() => listing.value?.summaryStats ?? []);
 const detailStats = computed(() => listing.value?.details ?? []);
+const showAllDetails = ref(false);
+const visibleDetails = computed(() =>
+  showAllDetails.value ? detailStats.value : detailStats.value.slice(0, 4)
+);
+const hasMoreDetails = computed(() => detailStats.value.length > 4);
+const detailToggleLabel = computed(() =>
+  showAllDetails.value ? "Hide details" : "View more details"
+);
+
+const toggleDetails = () => {
+  showAllDetails.value = !showAllDetails.value;
+};
+
+const sendMail = () => {
+  if (!import.meta.client) return;
+  window.location.href = "mailto:contact@gridwire.com";
+};
 
 const resolveAssetPath = (file: string) => {
   const sanitized = file.replace(/\\/g, "/");
@@ -517,6 +548,20 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+.wrapper {
+  display: grid;
+  grid-template-columns: 1fr pxToRem(300);
+  justify-content: space-between;
+
+  .sidebar {
+    display: flex;
+    justify-content: flex-end;
+    position: sticky;
+    align-self: start;
+    top: space(120);
+  }
+}
+
 .top-header {
   display: flex;
   justify-content: space-between;
@@ -544,6 +589,18 @@ onBeforeUnmount(() => {
 
     .value {
       font-weight: $font-weight-medium;
+    }
+  }
+
+  .details-toggle {
+    cursor: pointer;
+    color: color(black);
+    text-decoration: underline;
+    font-size: pxToRem(12);
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: none;
     }
   }
 }
@@ -599,6 +656,17 @@ onBeforeUnmount(() => {
   letter-spacing: 0.08em;
   color: #6b7280;
   margin-bottom: 24px;
+
+  a {
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  .separator {
+    margin: 0 space(4);
+  }
 }
 
 @media (max-width: 1024px) {

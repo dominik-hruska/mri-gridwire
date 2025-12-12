@@ -17,7 +17,13 @@
       { "label": "year", "value": "2014" },
       { "label": "displacement", "value": "3.591 ccm" },
       { "label": "gearbox", "value": "Automatic" },
-      { "label": "fuel", "value": "Petrol" }
+      { "label": "fuel", "value": "Petrol" },
+      { "label": "drivetrain", "value": "RWD" },
+      { "label": "exterior color", "value": "Black Sapphire" },
+      { "label": "interior", "value": "Black Alcantara / Leather" },
+      { "label": "owners", "value": "Single owner" },
+      { "label": "service history", "value": "Full BMW dealer history" },
+      { "label": "vin suffix", "value": "1234" }
     ],
     "gallery": {
       "folder": "bmw/320d",
@@ -50,7 +56,13 @@
       { "label": "year", "value": "2019" },
       { "label": "displacement", "value": "3.996 ccm" },
       { "label": "gearbox", "value": "PDK" },
-      { "label": "fuel", "value": "Petrol" }
+      { "label": "fuel", "value": "Petrol" },
+      { "label": "drivetrain", "value": "RWD" },
+      { "label": "exterior color", "value": "Lizard Green" },
+      { "label": "interior", "value": "Black Alcantara" },
+      { "label": "owners", "value": "Single owner" },
+      { "label": "service history", "value": "Porsche Exclusive service history" },
+      { "label": "vin suffix", "value": "4321" }
     ],
     "gallery": {
       "folder": "porsche/992-turbo",
@@ -83,7 +95,13 @@
       { "label": "year", "value": "2020" },
       { "label": "displacement", "value": "5.204 ccm" },
       { "label": "gearbox", "value": "S tronic" },
-      { "label": "fuel", "value": "Petrol" }
+      { "label": "fuel", "value": "Petrol" },
+      { "label": "drivetrain", "value": "quattro AWD" },
+      { "label": "exterior color", "value": "Daytona Grey" },
+      { "label": "interior", "value": "Black leather / Carbon pack" },
+      { "label": "owners", "value": "Single owner" },
+      { "label": "service history", "value": "Audi dealer history" },
+      { "label": "vin suffix", "value": "7788" }
     ],
     "gallery": {
       "folder": "bmw/320d",
@@ -116,7 +134,13 @@
       { "label": "year", "value": "2021" },
       { "label": "displacement", "value": "3.982 ccm" },
       { "label": "gearbox", "value": "AMG Speedshift" },
-      { "label": "fuel", "value": "Petrol" }
+      { "label": "fuel", "value": "Petrol" },
+      { "label": "drivetrain", "value": "RWD" },
+      { "label": "exterior color", "value": "Obsidian Black" },
+      { "label": "interior", "value": "Black Nappa / Alcantara" },
+      { "label": "owners", "value": "Single owner" },
+      { "label": "service history", "value": "Mercedes-Benz service history" },
+      { "label": "vin suffix", "value": "9911" }
     ],
     "gallery": {
       "folder": "bmw/320d",
@@ -149,7 +173,13 @@
       { "label": "year", "value": "2021" },
       { "label": "displacement", "value": "3.982 ccm" },
       { "label": "gearbox", "value": "AMG Speedshift" },
-      { "label": "fuel", "value": "Petrol" }
+      { "label": "fuel", "value": "Petrol" },
+      { "label": "drivetrain", "value": "RWD" },
+      { "label": "exterior color", "value": "Obsidian Black" },
+      { "label": "interior", "value": "Black Nappa / Alcantara" },
+      { "label": "owners", "value": "Single owner" },
+      { "label": "service history", "value": "Mercedes-Benz service history" },
+      { "label": "vin suffix", "value": "9911" }
     ],
     "gallery": {
       "folder": "bmw/320d",
@@ -182,7 +212,13 @@
       { "label": "year", "value": "2021" },
       { "label": "displacement", "value": "3.982 ccm" },
       { "label": "gearbox", "value": "AMG Speedshift" },
-      { "label": "fuel", "value": "Petrol" }
+      { "label": "fuel", "value": "Petrol" },
+      { "label": "drivetrain", "value": "RWD" },
+      { "label": "exterior color", "value": "Obsidian Black" },
+      { "label": "interior", "value": "Black Nappa / Alcantara" },
+      { "label": "owners", "value": "Single owner" },
+      { "label": "service history", "value": "Mercedes-Benz service history" },
+      { "label": "vin suffix", "value": "9911" }
     ],
     "gallery": {
       "folder": "bmw/320d",
@@ -215,7 +251,13 @@
       { "label": "year", "value": "2021" },
       { "label": "displacement", "value": "3.982 ccm" },
       { "label": "gearbox", "value": "AMG Speedshift" },
-      { "label": "fuel", "value": "Petrol" }
+      { "label": "fuel", "value": "Petrol" },
+      { "label": "drivetrain", "value": "RWD" },
+      { "label": "exterior color", "value": "Obsidian Black" },
+      { "label": "interior", "value": "Black Nappa / Alcantara" },
+      { "label": "owners", "value": "Single owner" },
+      { "label": "service history", "value": "Mercedes-Benz service history" },
+      { "label": "vin suffix", "value": "9911" }
     ],
     "gallery": {
       "folder": "bmw/320d",
