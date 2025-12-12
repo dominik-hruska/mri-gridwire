@@ -13,11 +13,11 @@
         :aria-label="tileAriaLabel(tile, index)"
         @click="openLightbox(tile.lightboxIndex)">
         <img :src="tile.thumb" :alt="tile.alt" loading="lazy" />
-        <span
+        <div
           v-if="index === gridGalleryTiles.length - 1"
           class="grid-gallery__cta">
-          {{ viewAllLabel }}
-        </span>
+          <Button outline>{{ viewAllLabel }}</Button>
+        </div>
       </button>
     </div>
 
@@ -420,7 +420,7 @@ const gridGalleryTiles = computed<GridTile[]>(() => {
 
 const totalPhotos = computed(() => gallerySlides.value.length);
 const viewAllLabel = computed(() =>
-  totalPhotos.value > 0 ? `View all ${totalPhotos.value} photos` : "View photos"
+  totalPhotos.value > 0 ? `view all ${totalPhotos.value} photos` : "View photos"
 );
 
 const lightbox = shallowRef<PhotoSwipeLightbox | null>(null);
@@ -646,13 +646,9 @@ onBeforeUnmount(() => {
 
 .grid-gallery__cta {
   position: absolute;
-  bottom: 18px;
-  right: 18px;
-  padding: 10px 18px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  background: color(white);
-  text-transform: uppercase;
+  bottom: space(32);
+  right: space(32);
+  padding: 0;
 }
 
 .breadcrumbs {

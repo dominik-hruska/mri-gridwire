@@ -2,7 +2,13 @@
   <NuxtLink
     v-if="props.to"
     :to="props.to"
-    :class="['btn', { 'btn--black': props.black }]"
+    :class="[
+      'btn',
+      {
+        'btn--black': props.black,
+        'btn--outline': props.outline,
+      },
+    ]"
     v-bind="$attrs">
     <span>
       <slot />
@@ -12,7 +18,13 @@
   <button
     v-else
     type="button"
-    :class="['btn', { 'btn--black': props.black }]"
+    :class="[
+      'btn',
+      {
+        'btn--black': props.black,
+        'btn--outline': props.outline,
+      },
+    ]"
     v-bind="$attrs">
     <span>
       <slot />
@@ -27,11 +39,13 @@ const props = withDefaults(
     to?: string;
     isIcon?: boolean;
     black?: boolean;
+    outline?: boolean;
   }>(),
   {
     to: undefined,
     isIcon: false,
     black: false,
+    outline: false,
   }
 );
 </script>
@@ -69,6 +83,18 @@ const props = withDefaults(
     &:focus-visible {
       background: transparent;
       color: color(black);
+      border-color: color(black);
+    }
+  }
+
+  &.btn--outline {
+    background: color(white);
+    color: color(black);
+    border-color: color(black);
+
+    &:hover,
+    &:focus-visible {
+      background: color(base);
       border-color: color(black);
     }
   }
