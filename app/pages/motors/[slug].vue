@@ -15,7 +15,12 @@
         <img :src="tile.thumb" :alt="tile.alt" loading="lazy" />
         <div
           v-if="index === gridGalleryTiles.length - 1"
-          class="grid-gallery__cta">
+          class="grid-gallery__cta grid-gallery__cta--desktop">
+          <Button outline>{{ viewAllLabel }}</Button>
+        </div>
+        <div
+          v-if="index === 0"
+          class="grid-gallery__cta grid-gallery__cta--mobile">
           <Button outline>{{ viewAllLabel }}</Button>
         </div>
       </button>
@@ -632,17 +637,23 @@ onBeforeUnmount(() => {
 .grid-gallery {
   display: grid;
   grid-template-columns: 1fr;
-  grid-auto-rows: pxToRem(200);
   gap: space(4);
+  grid-auto-rows: pxToRem(200);
+  grid-auto-flow: dense;
 }
 
 .grid-gallery__tile {
+  display: none;
   position: relative;
   padding: 0;
   border: none;
   overflow: hidden;
   cursor: pointer;
   background: color(primary);
+}
+
+.grid-gallery__tile:first-of-type {
+  display: block;
 }
 
 .grid-gallery__tile--hero {
@@ -676,9 +687,30 @@ onBeforeUnmount(() => {
 
 .grid-gallery__cta {
   position: absolute;
-  bottom: space(32);
-  right: space(32);
+  bottom: space(16);
+  right: space(16);
   padding: 0;
+
+  @include media-up(md) {
+    bottom: space(32);
+    right: space(32);
+  }
+}
+
+.grid-gallery__cta--mobile {
+  display: inline-flex;
+
+  @include media-up(lg) {
+    display: none;
+  }
+}
+
+.grid-gallery__cta--desktop {
+  display: none;
+
+  @include media-up(lg) {
+    display: inline-flex;
+  }
 }
 
 .breadcrumbs {
@@ -704,6 +736,7 @@ onBeforeUnmount(() => {
   .grid-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: pxToRem(240);
+    gap: space(8);
   }
 }
 
@@ -711,6 +744,14 @@ onBeforeUnmount(() => {
   .grid-gallery {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-auto-rows: pxToRem(320);
+  }
+
+  .grid-gallery__tile {
+    display: block;
+  }
+
+  .grid-gallery__tile--hero {
+    grid-row: span 2;
   }
 }
 </style>
