@@ -1,6 +1,6 @@
 <template>
   <div v-if="listing" class="pb-120">
-    <div v-if="gridGalleryTiles.length" class="grid-gallery mb-24">
+    <div v-if="gridGalleryTiles.length" class="grid-gallery">
       <div
         v-for="(tile, index) in gridGalleryTiles"
         :key="tile.id"
@@ -642,76 +642,94 @@ onBeforeUnmount(() => {
   grid-template-columns: 1fr;
   gap: space(4);
   grid-auto-flow: dense;
-}
-
-.grid-gallery__tile {
-  display: none;
-  position: relative;
-  padding: 0;
-  border: none;
-  overflow: hidden;
-  cursor: pointer;
-  background: color(primary);
-}
-
-.grid-gallery__tile:first-of-type {
-  display: block;
-}
-
-.grid-gallery__tile--hero {
-  grid-column: span 1;
-  grid-row: span 1;
-  min-height: pxToRem(240);
+  margin-bottom: space(8);
 
   @include media-up(md) {
-    grid-column: span 2;
-    min-height: pxToRem(260);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: pxToRem(240);
+    gap: space(8);
   }
 
   @include media-up(lg) {
-    grid-row: span 2;
-    min-height: auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: pxToRem(320);
+    margin-bottom: space(24);
   }
-}
 
-.grid-gallery__tile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.4s ease;
-}
-
-.grid-gallery__tile:hover img,
-.grid-gallery__tile:focus-visible img {
-  transform: scale(1.03);
-}
-
-.grid-gallery__cta {
-  position: absolute;
-  bottom: space(16);
-  right: space(16);
-  padding: 0;
-
-  @include media-up(md) {
-    bottom: space(32);
-    right: space(32);
-  }
-}
-
-.grid-gallery__cta--mobile {
-  display: inline-flex;
-
-  @include media-up(lg) {
+  &__tile {
     display: none;
+    position: relative;
+    padding: 0;
+    border: none;
+    overflow: hidden;
+    cursor: pointer;
+    background: color(primary);
+
+    &:first-of-type {
+      display: block;
+    }
+
+    &--hero {
+      grid-column: span 1;
+      grid-row: span 1;
+      min-height: pxToRem(240);
+
+      @include media-up(md) {
+        grid-column: span 2;
+        grid-row: span 2;
+        min-height: pxToRem(260);
+      }
+
+      @include media-up(lg) {
+        grid-row: span 2;
+        min-height: auto;
+      }
+    }
+
+    @include media-up(lg) {
+      display: block;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    &:hover img,
+    &:focus-visible img {
+      transform: scale(1.03);
+    }
   }
-}
 
-.grid-gallery__cta--desktop {
-  display: none;
+  &__cta {
+    position: absolute;
+    bottom: space(16);
+    right: space(16);
+    padding: 0;
 
-  @include media-up(lg) {
-    display: inline-flex;
+    @include media-up(md) {
+      bottom: space(32);
+      right: space(32);
+    }
+
+    &--mobile {
+      display: inline-flex;
+
+      @include media-up(lg) {
+        display: none;
+      }
+    }
+
+    &--desktop {
+      display: none;
+
+      @include media-up(lg) {
+        display: inline-flex;
+      }
+    }
   }
 }
 
@@ -731,29 +749,6 @@ onBeforeUnmount(() => {
 
   .separator {
     margin: 0 space(4);
-  }
-}
-
-@include media-up(md) {
-  .grid-gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: pxToRem(240);
-    gap: space(8);
-  }
-}
-
-@include media-up(lg) {
-  .grid-gallery {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: pxToRem(320);
-  }
-
-  .grid-gallery__tile {
-    display: block;
-  }
-
-  .grid-gallery__tile--hero {
-    grid-row: span 2;
   }
 }
 </style>
