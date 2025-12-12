@@ -1,7 +1,7 @@
 <template>
   <div v-if="listing" class="pb-120">
     <div v-if="gridGalleryTiles.length" class="grid-gallery mb-24">
-      <button
+      <div
         v-for="(tile, index) in gridGalleryTiles"
         :key="tile.id"
         class="grid-gallery__tile"
@@ -9,9 +9,12 @@
           'grid-gallery__tile--hero': index === 0,
           'grid-gallery__tile--cta': index === gridGalleryTiles.length - 1,
         }"
-        type="button"
         :aria-label="tileAriaLabel(tile, index)"
-        @click="openLightbox(tile.lightboxIndex)">
+        role="button"
+        tabindex="0"
+        @click="openLightbox(tile.lightboxIndex)"
+        @keyup.enter="openLightbox(tile.lightboxIndex)"
+        @keyup.space.prevent="openLightbox(tile.lightboxIndex)">
         <img :src="tile.thumb" :alt="tile.alt" loading="lazy" />
         <div
           v-if="index === gridGalleryTiles.length - 1"
@@ -23,7 +26,7 @@
           class="grid-gallery__cta grid-gallery__cta--mobile">
           <Button outline>{{ viewAllLabel }}</Button>
         </div>
-      </button>
+      </div>
     </div>
 
     <p class="breadcrumbs container">
@@ -638,7 +641,6 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: 1fr;
   gap: space(4);
-  grid-auto-rows: pxToRem(200);
   grid-auto-flow: dense;
 }
 
