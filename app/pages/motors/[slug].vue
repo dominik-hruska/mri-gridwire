@@ -549,16 +549,21 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 .wrapper {
-  display: grid;
-  grid-template-columns: 1fr pxToRem(300);
-  justify-content: space-between;
+  @include media-up(lg) {
+    display: grid;
+    grid-template-columns: 1fr pxToRem(300);
+  }
 
   .sidebar {
     display: flex;
-    justify-content: flex-end;
-    position: sticky;
-    align-self: start;
-    top: space(120);
+    justify-content: center;
+
+    @include media-up(lg) {
+      justify-content: flex-end;
+      position: sticky;
+      align-self: start;
+      top: space(120);
+    }
   }
 }
 
