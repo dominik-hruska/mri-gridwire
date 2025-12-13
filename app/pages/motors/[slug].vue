@@ -287,7 +287,10 @@ const toggleDetails = () => {
 
 const sendMail = () => {
   if (!import.meta.client) return;
-  window.location.href = "mailto:contact@gridwire.com";
+  const subject = listing.value?.name;
+  const query = subject ? `?subject=${encodeURIComponent(subject)}` : "";
+
+  window.location.href = `mailto:contact@gridwire.com${query}`;
 };
 
 const resolveAssetPath = (file: string) => {
