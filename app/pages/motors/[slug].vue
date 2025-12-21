@@ -90,9 +90,16 @@
       </div>
 
       <div class="sidebar">
-        <Button black @click="sendMail">contact seller</Button>
+        <Button black class="contact-seller-cta" @click="scrollToContactForm">
+          contact seller
+        </Button>
       </div>
     </div>
+
+    <ContactForm
+      v-if="listing"
+      :listing-name="listing.name"
+      :listing-slug="listing.slug" />
 
     <div class="container mb-48">
       <h3 class="text-uppercase">You may also like</h3>
@@ -123,6 +130,7 @@ import carListingsData from "~/data/carListings.json";
 import type { CarListing } from "~/types/motors";
 import "~/assets/scss/photoswipe-overrides.scss";
 import Button from "~/components/Button.vue";
+import ContactForm from "~/components/Motors/ContactForm.vue";
 
 type PhotoSwipeLightboxCtor = typeof import("photoswipe/lightbox").default;
 
@@ -285,12 +293,12 @@ const toggleDetails = () => {
   showAllDetails.value = !showAllDetails.value;
 };
 
-const sendMail = () => {
+const scrollToContactForm = () => {
   if (!import.meta.client) return;
-  const subject = listing.value?.name;
-  const query = subject ? `?subject=${encodeURIComponent(subject)}` : "";
+  const target = document.getElementById("contact-form");
+  if (!target) return;
 
-  window.location.href = `mailto:contact@gridwire.com${query}`;
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
 const resolveAssetPath = (file: string) => {
@@ -576,6 +584,14 @@ onBeforeUnmount(() => {
       position: sticky;
       align-self: start;
       top: space(120);
+    }
+
+    .contact-seller-cta {
+      display: none;
+
+      @include media-up(lg) {
+        display: block;
+      }
     }
   }
 }

@@ -36,6 +36,7 @@ $space-scale: (
   0: 0,
   4: math.div($base-spacing, 4),
   8: math.div($base-spacing, 2),
+  12: math.div($base-spacing * 3, 4),
   16: $base-spacing,
   24: $base-spacing * 1.5,
   32: $base-spacing * 2,
