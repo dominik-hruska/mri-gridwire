@@ -3,7 +3,7 @@
     <div class="stack">
       <HeroSection class="pt-120" />
 
-      <Projects />
+      <!-- <Projects /> -->
 
       <Motto />
 
