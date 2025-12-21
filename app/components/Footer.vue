@@ -17,20 +17,19 @@
             <a href="#" class="link text-uppercase">gridwire@gridwire.com</a>
           </div>
 
-          <p class="mb-24">Got a question? Contact us here.</p>
+          <p class="mb-24">Got a question? Contact us.</p>
         </div>
 
         <div class="nav">
           <nav class="text-uppercase">
-            <ul>
-              <h6>Title</h6>
+            <!-- <ul>
+              <h6>Legal</h6>
               <li><a href="#">News</a></li>
               <li><a href="#">Events</a></li>
               <li><a href="#">Hubs</a></li>
-            </ul>
+            </ul> -->
             <ul>
-              <h6>Title</h6>
-              <li><a href="#">MRI Motors</a></li>
+              <li><a href="/motors">MRI Motors</a></li>
               <li><a href="#">Terms</a></li>
               <li><a href="#">Policy</a></li>
             </ul>

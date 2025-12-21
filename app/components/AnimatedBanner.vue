@@ -23,7 +23,7 @@
 </template>
 
 <script lang="ts" setup>
-const baseSegment = "• WORD FOR MOTORSPORT";
+const baseSegment = "• WORLD OF MOTORSPORT";
 const repeatCount = 20;
 const marqueeText = Array.from({ length: repeatCount })
   .fill(baseSegment)

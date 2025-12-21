@@ -9,7 +9,7 @@
 
       <div>
         <div class="container mb-48">
-          <h3 class="text-uppercase mb-8">Top offer</h3>
+          <h3 class="text-uppercase mb-8">Top offers</h3>
           <p class="color-dark-grey">
             Premium listings with verified history and quality documentation.
           </p>
