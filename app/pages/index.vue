@@ -1,11 +1,13 @@
 <template>
   <div>
     <div class="stack">
-      <HeroSection class="pt-120" />
+      <div>
+        <HeroSection />
 
-      <!-- <Projects /> -->
+        <!-- <Projects /> -->
 
-      <Motto />
+        <Motto />
+      </div>
 
       <div>
         <div class="container mb-48">
