@@ -95,19 +95,24 @@ const onSubmit = async (event: Event) => {
   try {
     const formElement = event.currentTarget as HTMLFormElement | null;
     const action = formElement?.getAttribute("action") || "/";
-    const payload = {
-      "form-name": formName,
-      listingName: props.listingName,
-      listingSlug: props.listingSlug,
-      name: form.name,
-      email: form.email,
-      message: form.message,
-    };
+    if (!formElement) {
+      throw new Error("Form element not available");
+    }
+
+    const formData = new FormData(formElement);
+    formData.set("form-name", formName);
+    formData.set("listingName", props.listingName);
+    formData.set("listingSlug", props.listingSlug);
+
+    const params = new URLSearchParams();
+    formData.forEach((value, key) => {
+      params.append(key, String(value));
+    });
 
     const response = await fetch(action, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams(payload).toString(),
+      body: params.toString(),
     });
 
     if (!response.ok) {
