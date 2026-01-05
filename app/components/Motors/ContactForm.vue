@@ -2,20 +2,15 @@
   <section id="contact-form" class="contact-form container">
     <h3 class="text-uppercase mb-24">Contact seller</h3>
 
-    <form
-      :name="formName"
-      method="POST"
-      action="/netlify-forms.html"
-      data-netlify="true"
-      data-netlify-honeypot="bot-field"
-      @submit="onSubmit">
-      <input type="hidden" name="form-name" :value="formName" />
+    <form name="contact" method="POST" :action="endpoint" @submit="onSubmit">
       <input
         type="text"
         name="bot-field"
         class="hidden-field"
         tabindex="-1"
-        autocomplete="off" />
+        autocomplete="off"
+        aria-hidden="true"
+        v-model.trim="form.botField" />
       <input type="hidden" name="listingName" :value="listingName" />
       <input type="hidden" name="listingSlug" :value="listingSlug" />
       <div class="field">
@@ -72,7 +67,11 @@ const props = defineProps<{
 
 type Status = "idle" | "loading" | "success" | "error";
 
-const formName = "contact";
+const config = useRuntimeConfig();
+const endpoint = computed(
+  () => config.public.contactFormEndpoint?.trim() ?? ""
+);
+const formToken = computed(() => config.public.contactFormToken?.trim() ?? "");
 
 const status = ref<Status>("idle");
 const errorMsg = ref<string>("");
@@ -81,6 +80,7 @@ const form = reactive({
   name: "",
   email: "",
   message: "",
+  botField: "",
 });
 
 const defaultMessage = computed(
@@ -93,40 +93,50 @@ const onSubmit = async (event: Event) => {
   errorMsg.value = "";
 
   try {
-    const formElement = event.currentTarget as HTMLFormElement | null;
-    const action = formElement?.getAttribute("action") || "/";
-    if (!formElement) {
-      throw new Error("Form element not available");
+    if (form.botField) {
+      status.value = "success";
+      return;
     }
 
-    const formData = new FormData(formElement);
-    formData.set("form-name", formName);
-    formData.set("listingName", props.listingName);
-    formData.set("listingSlug", props.listingSlug);
+    if (!endpoint.value) {
+      throw new Error("Contact form endpoint is not configured.");
+    }
 
-    const params = new URLSearchParams();
-    formData.forEach((value, key) => {
-      params.append(key, String(value));
+    const params = new URLSearchParams({
+      name: form.name,
+      email: form.email,
+      message: form.message,
+      listingName: props.listingName,
+      listingSlug: props.listingSlug,
+      botField: form.botField,
     });
 
-    const response = await fetch(action, {
+    if (formToken.value) {
+      params.set("token", formToken.value);
+    }
+
+    const response = await fetch(endpoint.value, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: params.toString(),
     });
 
-    if (!response.ok) {
-      throw new Error(`Submission failed with ${response.status}`);
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || payload?.ok === false) {
+      throw new Error(
+        payload?.message || `Submission failed with ${response.status}`
+      );
     }
 
     status.value = "success";
     form.name = "";
     form.email = "";
     form.message = "";
+    form.botField = "";
   } catch (e: any) {
     status.value = "error";
     errorMsg.value =
-      e?.data?.message || "Something went wrong. Please try again.";
+      e?.message || "Something went wrong. Please try again.";
   }
 };
 </script>

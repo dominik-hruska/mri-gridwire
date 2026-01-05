@@ -4,6 +4,12 @@ import fonts from "./app/config/fonts";
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
+  runtimeConfig: {
+    public: {
+      contactFormEndpoint: process.env.NUXT_PUBLIC_CONTACT_FORM_ENDPOINT ?? "",
+      contactFormToken: process.env.NUXT_PUBLIC_CONTACT_FORM_TOKEN ?? "",
+    },
+  },
 
   devServer: {
     // Bind to all interfaces so custom hostnames like bs-local.com work during dev.
