@@ -5,7 +5,7 @@
     <form
       :name="formName"
       method="POST"
-      action="/"
+      action="/netlify-forms.html"
       data-netlify="true"
       data-netlify-honeypot="bot-field"
       @submit="onSubmit">
