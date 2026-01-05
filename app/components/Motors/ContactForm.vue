@@ -2,12 +2,28 @@
   <section id="contact-form" class="contact-form container">
     <h3 class="text-uppercase mb-24">Contact seller</h3>
 
-    <form @submit.prevent="onSubmit">
+    <form
+      :name="formName"
+      method="POST"
+      action="/"
+      data-netlify="true"
+      data-netlify-honeypot="bot-field"
+      @submit="onSubmit">
+      <input type="hidden" name="form-name" :value="formName" />
+      <input
+        type="text"
+        name="bot-field"
+        class="hidden-field"
+        tabindex="-1"
+        autocomplete="off" />
+      <input type="hidden" name="listingName" :value="listingName" />
+      <input type="hidden" name="listingSlug" :value="listingSlug" />
       <div class="field">
         <label class="text-uppercase" for="name">Name</label>
         <input
           id="name"
           v-model.trim="form.name"
+          name="name"
           type="text"
           autocomplete="name"
           required />
@@ -18,6 +34,7 @@
         <input
           id="email"
           v-model.trim="form.email"
+          name="email"
           type="email"
           autocomplete="email"
           required />
@@ -28,6 +45,7 @@
         <textarea
           id="message"
           v-model.trim="form.message"
+          name="message"
           rows="5"
           required
           :placeholder="defaultMessage" />
@@ -54,6 +72,8 @@ const props = defineProps<{
 
 type Status = "idle" | "loading" | "success" | "error";
 
+const formName = "contact";
+
 const status = ref<Status>("idle");
 const errorMsg = ref<string>("");
 
@@ -67,21 +87,32 @@ const defaultMessage = computed(
   () => `Hi, I'm interested in ${props.listingName}. Is it still available?`
 );
 
-const onSubmit = async () => {
+const onSubmit = async (event: Event) => {
+  event.preventDefault();
   status.value = "loading";
   errorMsg.value = "";
 
   try {
-    await $fetch("/api/contact-seller", {
+    const formElement = event.currentTarget as HTMLFormElement | null;
+    const action = formElement?.getAttribute("action") || "/";
+    const payload = {
+      "form-name": formName,
+      listingName: props.listingName,
+      listingSlug: props.listingSlug,
+      name: form.name,
+      email: form.email,
+      message: form.message,
+    };
+
+    const response = await fetch(action, {
       method: "POST",
-      body: {
-        listingName: props.listingName,
-        listingSlug: props.listingSlug,
-        name: form.name,
-        email: form.email,
-        message: form.message,
-      },
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(payload).toString(),
     });
+
+    if (!response.ok) {
+      throw new Error(`Submission failed with ${response.status}`);
+    }
 
     status.value = "success";
     form.name = "";
@@ -126,5 +157,9 @@ const onSubmit = async () => {
 
 .msg-error {
   margin-top: space(16);
+}
+
+.hidden-field {
+  display: none;
 }
 </style>

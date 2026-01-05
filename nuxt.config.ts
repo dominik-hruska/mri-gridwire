@@ -5,16 +5,6 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
 
-  runtimeConfig: {
-    contactRecipient: process.env.CONTACT_RECIPIENT ?? "",
-    smtpHost: process.env.SMTP_HOST ?? "",
-    smtpPort: Number(process.env.SMTP_PORT ?? 587),
-    smtpUser: process.env.SMTP_USER ?? "",
-    smtpPass: process.env.SMTP_PASS ?? "",
-    smtpFrom: process.env.SMTP_FROM ?? "",
-    smtpSecure: process.env.SMTP_SECURE ?? "",
-  },
-
   devServer: {
     // Bind to all interfaces so custom hostnames like bs-local.com work during dev.
     host: "0.0.0.0",
