@@ -2,11 +2,13 @@
   <div>
     <div class="stack">
       <div>
-        <HeroSection />
+        <HeroSection :fade-target="mottoRef" />
 
         <!-- <Projects /> -->
 
-        <Motto />
+        <div ref="mottoRef">
+          <Motto />
+        </div>
       </div>
 
       <div>
@@ -36,11 +38,14 @@
 </template>
 
 <script lang="ts" setup>
-import Projects from "~/components/Projects.vue";
+import { ref } from "vue";
+// import Projects from "~/components/Projects.vue";
 import Motto from "~/components/Motto.vue";
 import CarItems from "~/components/Motors/CarItems.vue";
 import HeroSection from "~/components/HeroSection.vue";
 import Button from "~/components/Button.vue";
+
+const mottoRef = ref<HTMLElement | null>(null);
 
 const showcaseCars = [
   "mercedes-amg-gt-black",
