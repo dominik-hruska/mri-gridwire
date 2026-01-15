@@ -18,6 +18,7 @@ export interface CarListingGallery {
   all?: CarListingGalleryImage[];
   width?: number;
   height?: number;
+  primary?: string;
 }
 
 export interface CarListing {

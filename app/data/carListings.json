@@ -27,12 +27,13 @@
     ],
     "gallery": {
       "folder": "bmw/320d",
+      "primary": "DSC_8602.jpg",
       "grid": [
-        "DSC_8561.jpg",
-        "DSC_8565.jpg",
-        "DSC_8570.jpg",
-        "DSC_8573.jpg",
-        "DSC_8580.jpg"
+        "DSC_8582.jpg",
+        "DSC_8568.jpg",
+        "DSC_8579.jpg",
+        "DSC_8592.jpg",
+        "DSC_8607.jpg"
       ],
       "width": 2048,
       "height": 1365
@@ -61,16 +62,20 @@
       { "label": "exterior color", "value": "Lizard Green" },
       { "label": "interior", "value": "Black Alcantara" },
       { "label": "owners", "value": "Single owner" },
-      { "label": "service history", "value": "Porsche Exclusive service history" },
+      {
+        "label": "service history",
+        "value": "Porsche Exclusive service history"
+      },
       { "label": "vin suffix", "value": "4321" }
     ],
     "gallery": {
       "folder": "porsche/992-turbo",
+      "primary": "DSC_8688.jpg",
       "grid": [
-        "DSC_8613.jpg",
+        "DSC_8658.jpg",
         "DSC_8616.jpg",
         "DSC_8620.jpg",
-        "DSC_8623.jpg",
+        "DSC_8613.jpg",
         "DSC_8624.jpg"
       ],
       "width": 2048,
@@ -105,50 +110,12 @@
     ],
     "gallery": {
       "folder": "bmw/320d",
+      "primary": "DSC_8602.jpg",
       "grid": [
-        "DSC_8581.jpg",
-        "DSC_8585.jpg",
-        "DSC_8588.jpg",
-        "DSC_8591.jpg",
-        "DSC_8595.jpg"
-      ],
-      "width": 2048,
-      "height": 1365
-    }
-  },
-  {
-    "slug": "mercedes-amg-gt-black",
-    "name": "Mercedes-AMG GT Black Series",
-    "price": "429 900 €",
-    "subtitle": "One owner · Full service history",
-    "location": "Munich, Germany",
-    "breadcrumbs": ["gridwire", "motors", "Mercedes-AMG GT Black Series"],
-    "about": "One-owner AMG GT Black Series with factory track pack and Manthey suspension calibration.",
-    "summaryStats": [
-      { "label": "year", "value": "07/21" },
-      { "label": "mileage", "value": "9 350 km" },
-      { "label": "gearbox", "value": "AMG Speedshift" },
-      { "label": "engine", "value": "3.982 ccm" }
-    ],
-    "details": [
-      { "label": "year", "value": "2021" },
-      { "label": "displacement", "value": "3.982 ccm" },
-      { "label": "gearbox", "value": "AMG Speedshift" },
-      { "label": "fuel", "value": "Petrol" },
-      { "label": "drivetrain", "value": "RWD" },
-      { "label": "exterior color", "value": "Obsidian Black" },
-      { "label": "interior", "value": "Black Nappa / Alcantara" },
-      { "label": "owners", "value": "Single owner" },
-      { "label": "service history", "value": "Mercedes-Benz service history" },
-      { "label": "vin suffix", "value": "9911" }
-    ],
-    "gallery": {
-      "folder": "bmw/320d",
-      "grid": [
-        "DSC_8596.jpg",
-        "DSC_8599.jpg",
-        "DSC_8602.jpg",
-        "DSC_8605.jpg",
+        "DSC_8582.jpg",
+        "DSC_8568.jpg",
+        "DSC_8579.jpg",
+        "DSC_8592.jpg",
         "DSC_8607.jpg"
       ],
       "width": 2048,
@@ -183,11 +150,12 @@
     ],
     "gallery": {
       "folder": "bmw/320d",
+      "primary": "DSC_8602.jpg",
       "grid": [
-        "DSC_8596.jpg",
-        "DSC_8599.jpg",
-        "DSC_8602.jpg",
-        "DSC_8605.jpg",
+        "DSC_8582.jpg",
+        "DSC_8568.jpg",
+        "DSC_8579.jpg",
+        "DSC_8592.jpg",
         "DSC_8607.jpg"
       ],
       "width": 2048,
@@ -222,11 +190,12 @@
     ],
     "gallery": {
       "folder": "bmw/320d",
+      "primary": "DSC_8602.jpg",
       "grid": [
-        "DSC_8596.jpg",
-        "DSC_8599.jpg",
-        "DSC_8602.jpg",
-        "DSC_8605.jpg",
+        "DSC_8582.jpg",
+        "DSC_8568.jpg",
+        "DSC_8579.jpg",
+        "DSC_8592.jpg",
         "DSC_8607.jpg"
       ],
       "width": 2048,
@@ -261,11 +230,52 @@
     ],
     "gallery": {
       "folder": "bmw/320d",
+      "primary": "DSC_8602.jpg",
       "grid": [
-        "DSC_8596.jpg",
-        "DSC_8599.jpg",
-        "DSC_8602.jpg",
-        "DSC_8605.jpg",
+        "DSC_8582.jpg",
+        "DSC_8568.jpg",
+        "DSC_8579.jpg",
+        "DSC_8592.jpg",
+        "DSC_8607.jpg"
+      ],
+      "width": 2048,
+      "height": 1365
+    }
+  },
+  {
+    "slug": "mercedes-amg-gt-black",
+    "name": "Mercedes-AMG GT Black Series",
+    "price": "429 900 €",
+    "subtitle": "One owner · Full service history",
+    "location": "Munich, Germany",
+    "breadcrumbs": ["gridwire", "motors", "Mercedes-AMG GT Black Series"],
+    "about": "One-owner AMG GT Black Series with factory track pack and Manthey suspension calibration.",
+    "summaryStats": [
+      { "label": "year", "value": "07/21" },
+      { "label": "mileage", "value": "9 350 km" },
+      { "label": "gearbox", "value": "AMG Speedshift" },
+      { "label": "engine", "value": "3.982 ccm" }
+    ],
+    "details": [
+      { "label": "year", "value": "2021" },
+      { "label": "displacement", "value": "3.982 ccm" },
+      { "label": "gearbox", "value": "AMG Speedshift" },
+      { "label": "fuel", "value": "Petrol" },
+      { "label": "drivetrain", "value": "RWD" },
+      { "label": "exterior color", "value": "Obsidian Black" },
+      { "label": "interior", "value": "Black Nappa / Alcantara" },
+      { "label": "owners", "value": "Single owner" },
+      { "label": "service history", "value": "Mercedes-Benz service history" },
+      { "label": "vin suffix", "value": "9911" }
+    ],
+    "gallery": {
+      "folder": "bmw/320d",
+      "primary": "DSC_8602.jpg",
+      "grid": [
+        "DSC_8582.jpg",
+        "DSC_8568.jpg",
+        "DSC_8579.jpg",
+        "DSC_8592.jpg",
         "DSC_8607.jpg"
       ],
       "width": 2048,

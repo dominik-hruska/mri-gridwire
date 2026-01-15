@@ -324,6 +324,76 @@ const resolveAssetPath = (file: string) => {
   return "";
 };
 
+const normalizeGalleryPath = (file: string) =>
+  file.replace(/\\/g, "/").replace(/^\.?\//, "").replace(/^images\//, "");
+
+const resolveGridFile = (file: string, folder?: string) => {
+  const normalizedFile = normalizeGalleryPath(file);
+  if (!normalizedFile) return null;
+
+  const normalizedFolder = folder ? normalizeGalleryPath(folder) : "";
+  const candidates: string[] = [];
+
+  if (normalizedFolder && !normalizedFile.includes("/")) {
+    candidates.push(`${normalizedFolder}/${normalizedFile}`);
+  }
+
+  candidates.push(normalizedFile);
+
+  for (const candidate of candidates) {
+    const src = resolveAssetPath(candidate);
+    if (src) {
+      return { file: candidate, src };
+    }
+  }
+
+  return null;
+};
+
+const buildGridSlides = (listing: CarListing): GallerySlide[] => {
+  const grid = listing.gallery.grid ?? [];
+  if (!grid.length) return [];
+
+  const width = listing.gallery.width ?? 1920;
+  const height = listing.gallery.height ?? 1280;
+
+  return grid
+    .map((entry, index) => {
+      const resolved = resolveGridFile(entry, listing.gallery.folder);
+      if (!resolved) return null;
+
+      const { file, src } = resolved;
+      const basename = file.split("/").pop() || "";
+
+      ensureImageDimensions(file, src);
+      if (basename) {
+        ensureImageDimensions(basename, src);
+      }
+
+      const dimensions = getImageDimensions(
+        file,
+        { width, height },
+        basename ? [basename] : []
+      );
+
+      const id =
+        basename.replace(/\.[^.]+$/, "") ||
+        `${listing.slug}-photo-${index + 1}`;
+
+      return {
+        id,
+        file,
+        src,
+        thumb: src,
+        msrc: src,
+        width: dimensions.width,
+        height: dimensions.height,
+        alt: `${listing.name} photo ${index + 1}`,
+      };
+    })
+    .filter((slide): slide is GallerySlide => Boolean(slide));
+};
+
 const gallerySlides = computed<GallerySlide[]>(() => {
   if (!listing.value) return [];
 
@@ -333,55 +403,64 @@ const gallerySlides = computed<GallerySlide[]>(() => {
   }
 
   const manualSlides = listing.value.gallery.all ?? [];
-  const width = listing.value.gallery.width ?? 1920;
-  const height = listing.value.gallery.height ?? 1280;
+  if (manualSlides.length) {
+    const width = listing.value.gallery.width ?? 1920;
+    const height = listing.value.gallery.height ?? 1280;
 
-  return manualSlides
-    .map((image, index) => {
-      const normalizedFile = image.file
-        .replace(/\\/g, "/")
-        .replace(/^\.?\//, "")
-        .replace(/^images\//, "");
+    return manualSlides
+      .map((image, index) => {
+        const normalizedFile = image.file
+          .replace(/\\/g, "/")
+          .replace(/^\.?\//, "")
+          .replace(/^images\//, "");
 
-      const src = resolveAssetPath(normalizedFile);
-      if (!src) return null;
+        const src = resolveAssetPath(normalizedFile);
+        if (!src) return null;
 
-      const basename = normalizedFile.split("/").pop() || "";
-      ensureImageDimensions(normalizedFile, src);
-      if (basename) {
-        ensureImageDimensions(basename, src);
-      }
+        const basename = normalizedFile.split("/").pop() || "";
+        ensureImageDimensions(normalizedFile, src);
+        if (basename) {
+          ensureImageDimensions(basename, src);
+        }
 
-      const thumbPath = (image.thumb ?? image.file)
-        .replace(/\\/g, "/")
-        .replace(/^\.?\//, "")
-        .replace(/^images\//, "");
-      const thumbUrl = resolveAssetPath(thumbPath) || src;
+        const thumbPath = (image.thumb ?? image.file)
+          .replace(/\\/g, "/")
+          .replace(/^\.?\//, "")
+          .replace(/^images\//, "");
+        const thumbUrl = resolveAssetPath(thumbPath) || src;
 
-      const id =
-        image.id ||
-        image.file.replace(/\.[^.]+$/, "") ||
-        `${listing.value?.slug ?? "photo"}-${index + 1}`;
+        const id =
+          image.id ||
+          image.file.replace(/\.[^.]+$/, "") ||
+          `${listing.value?.slug ?? "photo"}-${index + 1}`;
 
-      const dimensions = getImageDimensions(
-        normalizedFile,
-        { width: image.width ?? width, height: image.height ?? height },
-        basename ? [basename] : []
-      );
+        const dimensions = getImageDimensions(
+          normalizedFile,
+          { width: image.width ?? width, height: image.height ?? height },
+          basename ? [basename] : []
+        );
 
-      return {
-        id,
-        file: normalizedFile,
-        src,
-        thumb: thumbUrl,
-        msrc: thumbUrl,
-        width: dimensions.width,
-        height: dimensions.height,
-        alt:
-          image.alt || `${listing.value?.name ?? "Vehicle"} photo ${index + 1}`,
-      };
-    })
-    .filter((slide): slide is GallerySlide => Boolean(slide));
+        return {
+          id,
+          file: normalizedFile,
+          src,
+          thumb: thumbUrl,
+          msrc: thumbUrl,
+          width: dimensions.width,
+          height: dimensions.height,
+          alt:
+            image.alt ||
+            `${listing.value?.name ?? "Vehicle"} photo ${index + 1}`,
+        };
+      })
+      .filter((slide): slide is GallerySlide => Boolean(slide));
+  }
+
+  if (listing.value.gallery.grid && listing.value.gallery.grid.length) {
+    return buildGridSlides(listing.value);
+  }
+
+  return [];
 });
 
 const gridGalleryTiles = computed<GridTile[]>(() => {

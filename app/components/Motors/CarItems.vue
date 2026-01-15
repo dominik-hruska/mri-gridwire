@@ -103,6 +103,29 @@ const resolveAssetPath = (file: string) => {
   return "";
 };
 
+const resolveGalleryAsset = (file: string, folder?: string) => {
+  const normalizedFile = normalizeAssetPath(file);
+  if (!normalizedFile) return "";
+
+  const normalizedFolder = folder
+    ? normalizeAssetPath(folder).replace(/\/$/, "")
+    : "";
+  const candidates: string[] = [];
+
+  if (normalizedFolder && !normalizedFile.includes("/")) {
+    candidates.push(`${normalizedFolder}/${normalizedFile}`);
+  }
+
+  candidates.push(normalizedFile);
+
+  for (const candidate of candidates) {
+    const resolved = resolveAssetPath(candidate);
+    if (resolved) return resolved;
+  }
+
+  return "";
+};
+
 const isPrimaryFile = (file?: string) => {
   if (!file) return false;
   const filename = normalizeAssetPath(file).split("/").pop() ?? "";
@@ -137,31 +160,50 @@ const collectFacts = (listing: CarListing) => {
 };
 
 const getListingImage = (listing: CarListing) => {
+  const primary = listing.gallery["primary"];
+  if (primary) {
+    const resolved = resolveGalleryAsset(primary, listing.gallery.folder);
+    if (resolved) return resolved;
+  }
+
+  const gridCandidates = listing.gallery.grid ?? [];
+
+  if (gridCandidates.length) {
+    const primaryFromGrid = gridCandidates.find((file) => isPrimaryFile(file));
+    if (primaryFromGrid) {
+      const resolved = resolveGalleryAsset(
+        primaryFromGrid,
+        listing.gallery.folder
+      );
+      if (resolved) return resolved;
+    }
+
+    for (const candidate of gridCandidates) {
+      const resolved = resolveGalleryAsset(candidate, listing.gallery.folder);
+      if (resolved) return resolved;
+    }
+
+    return "";
+  }
+
   // 1) Explicit primary in gallery.all (id === "primary" or filename "primary.*")
   const primaryFromAll = listing.gallery.all?.find(
     (image) => image.id === "primary" || isPrimaryFile(image.file)
   );
   if (primaryFromAll) {
-    const resolved = resolveAssetPath(primaryFromAll.file);
+    const resolved = resolveGalleryAsset(
+      primaryFromAll.file,
+      listing.gallery.folder
+    );
     if (resolved) return resolved;
   }
 
-  // 2) Explicit primary string in gallery.grid
-  const primaryFromGrid = listing.gallery.grid?.find((file) =>
-    isPrimaryFile(file)
-  );
-  if (primaryFromGrid) {
-    const resolved = resolveAssetPath(primaryFromGrid);
-    if (resolved) return resolved;
-  }
-
-  const gridCandidates = listing.gallery.grid ?? [];
   const manualCandidates =
     listing.gallery.all?.map((image) => image.file) ?? [];
-  const candidates = [...gridCandidates, ...manualCandidates];
+  const candidates = [...manualCandidates];
 
   for (const candidate of candidates) {
-    const resolved = resolveAssetPath(candidate);
+    const resolved = resolveGalleryAsset(candidate, listing.gallery.folder);
     if (resolved) return resolved;
   }
 
