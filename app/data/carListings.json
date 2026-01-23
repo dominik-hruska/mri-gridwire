@@ -176,5 +176,45 @@
       "width": 2048,
       "height": 1365
     }
+  },
+  {
+    "slug": "porsche-9911-turbos",
+    "name": "Porsche 991.1 Turbo S",
+    "price": "139 990 €",
+    "subtitle": "PCCB · Carbon interior",
+    "location": "Prague, Czech Republic",
+    "breadcrumbs": ["gridwire", "motors", "Porsche 991.1 Turbo S"],
+    "about": "Full History since 2014 in Porsche Centrum Saarbrucken, Full Approved Until 2029, Classic Colour Combination \"Black on Cartier\", with full Carrera Red Interior and Gloss Black Outside, Car is fully covered in PPF with last service done in 2025 Summer with all fluids and oils changed",
+    "summaryStats": [
+      { "label": "year", "value": "2014" },
+      { "label": "mileage", "value": "47 000 km" },
+      { "label": "gearbox", "value": "PDK" },
+      { "label": "engine", "value": "3.800 ccm" }
+    ],
+    "details": [
+      { "label": "year", "value": "2014" },
+      { "label": "displacement", "value": "3.800 ccm" },
+      { "label": "gearbox", "value": "PDK" },
+      { "label": "fuel", "value": "Petrol" },
+      { "label": "drivetrain", "value": "AWD" },
+      { "label": "exterior color", "value": "Black" },
+      { "label": "interior", "value": "Red Leather" },
+      { "label": "owners", "value": "4" },
+      { "label": "price CZK", "value": "3 401 757 CZK" },
+      { "label": "VAT", "value": "No" }
+    ],
+    "gallery": {
+      "folder": "porsche/9911-turbos",
+      "primary": "DSC_5477.jpg",
+      "grid": [
+        "DSC_5563.jpg",
+        "DSC_5435.jpg",
+        "DSC_5448.jpg",
+        "DSC_5454.jpg",
+        "DSC_5456.jpg"
+      ],
+      "width": 2048,
+      "height": 1365
+    }
   }
 ]
