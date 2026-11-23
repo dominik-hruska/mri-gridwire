@@ -1,165 +1,135 @@
 <template>
-  <section ref="heroRef" class="hero" :style="heroStyle">
-    <div class="hero-fixed">
+  <section ref="heroRef" class="hero" :class="{ 'is-intro': introStarted }">
+    <div ref="stageRef" class="hero-stage">
       <div class="container hero-content">
         <h1 class="hero-title" aria-label="GRIDWIRE">
           <span
             v-for="(char, index) in titleChars"
             :key="index"
-            :class="['hero-char', { 'hero-char-animated': isAnimated }]"
-            :style="{ animationDelay: `${index * letterStagger}s` }"
+            ref="charRefs"
+            class="hero-char"
             aria-hidden="true">
-            {{ char }}
+            <span
+              class="hero-char-inner"
+              :style="{ animationDelay: `${introDelay(index)}s` }">
+              {{ char }}
+            </span>
           </span>
         </h1>
-        <h4
-          :class="[
-            'hero-subtitle',
-            'text-uppercase',
-            { 'hero-subtitle-animated': isAnimated },
-          ]">
-          Platform
-        </h4>
-        <p :class="['hero-note', { 'hero-subtitle-animated': isAnimated }]">
-          Under Construction! Please bear with us, while we are building the
-          ultimate driving and motorsport portal.
-        </p>
+
+        <div ref="platformRef" class="hero-layer">
+          <h4 class="hero-subtitle text-uppercase">Platform</h4>
+        </div>
+
+        <div ref="noteRef" class="hero-layer">
+          <p class="hero-note">
+            Under Construction! Please bear with us, while we are building the
+            ultimate driving and motorsport portal.
+          </p>
+        </div>
       </div>
+
+      <span
+        class="hero-scroll-cue"
+        :class="{ 'is-hidden': hasScrolled }"
+        aria-hidden="true" />
     </div>
   </section>
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
-import type { HeroSectionProps } from "~/types/components";
+import { onMounted, ref } from "vue";
+import { useScrollFrame } from "~/composables/useScrollFrame";
+import {
+  clamp,
+  easeInOutCubic,
+  progressBetween,
+} from "~/utils/motion";
 
-const props = defineProps<HeroSectionProps>();
+const titleChars = Array.from("GRIDWIRE");
 
-const title = "GRIDWIRE";
-const letterStagger = 0.08;
-const letterDuration = 1.25;
-const subtitleLead = 0.4;
-const titleChars = Array.from(title);
-const titleAnimationTime =
-  (titleChars.length - 1) * letterStagger + letterDuration;
-const subtitleDelay = Math.max(0, titleAnimationTime - subtitleLead);
-const FADE_START_RATIO = 0.9;
-const FADE_END_RATIO = 0.57;
-const fadeProgress = ref(0);
-const heroStyle = computed(() => ({
-  "--subtitle-delay": `${subtitleDelay}s`,
-  "--hero-fade": `${1 - fadeProgress.value}`,
-}));
+// Intro: letters appear from the middle outwards.
+const INTRO_STAGGER = 0.07;
+const introDelay = (index: number) =>
+  Math.abs(index - (titleChars.length - 1) / 2) * INTRO_STAGGER;
+
+// Scroll: every letter leaves at its own speed (parallax).
+const LETTER_SPEEDS = [1, 0.55, 1.35, 0.8, 1.15, 0.5, 0.95, 1.25];
+const LETTER_TRAVEL = 0.6; // of the stage height
+const LETTER_BLUR = 8; // px at full speed
+// PLATFORM and the note move slower than the letters.
+const LAYER_TRAVEL = [0.1, 0.15];
+const LAYER_BLUR = 6;
 
 const heroRef = ref<HTMLElement | null>(null);
-const isAnimated = ref(false);
-let observer: IntersectionObserver | null = null;
-let rafId: number | null = null;
+const stageRef = ref<HTMLElement | null>(null);
+const charRefs = ref<HTMLElement[]>([]);
+const platformRef = ref<HTMLElement | null>(null);
+const noteRef = ref<HTMLElement | null>(null);
+const introStarted = ref(false);
+const hasScrolled = ref(false);
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
+const updateScatter = () => {
+  const hero = heroRef.value;
+  const stage = stageRef.value;
+  if (!hero || !stage) return;
 
-const updateFadeProgress = () => {
-  const targetElement = props.fadeTarget;
-  if (!targetElement) {
-    fadeProgress.value = 0;
-    return;
-  }
+  // 0 at the top of the page, 1 when the pinned hero is released.
+  const stageHeight = stage.offsetHeight;
+  const pinnedDistance = Math.max(1, hero.offsetHeight - stageHeight);
+  const progress = clamp(-hero.getBoundingClientRect().top / pinnedDistance);
+  const eased = easeInOutCubic(progress);
 
-  const viewportHeight = Math.max(1, window.innerHeight);
-  const start = viewportHeight * FADE_START_RATIO;
-  const end = viewportHeight * FADE_END_RATIO;
-  const range = Math.max(1, start - end);
-  const targetTop = targetElement.getBoundingClientRect().top;
-  const progress = (start - targetTop) / range;
+  hasScrolled.value = progress > 0.02;
 
-  const clamped = clamp(progress, 0, 1);
-  const eased = clamped * clamped * (3 - 2 * clamped);
+  charRefs.value.forEach((char, index) => {
+    const speed = LETTER_SPEEDS[index % LETTER_SPEEDS.length]!;
+    const offset = -eased * speed * stageHeight * LETTER_TRAVEL;
+    char.style.transform = `translate3d(0, ${offset}px, 0)`;
+    char.style.filter =
+      progress > 0 ? `blur(${progress * speed * LETTER_BLUR}px)` : "";
+    char.style.opacity = String(1 - progressBetween(progress, 0.3, 0.85));
+  });
 
-  fadeProgress.value = eased;
-};
-
-const scheduleFadeUpdate = () => {
-  if (rafId !== null) {
-    return;
-  }
-
-  rafId = window.requestAnimationFrame(() => {
-    rafId = null;
-    updateFadeProgress();
+  [platformRef.value, noteRef.value].forEach((layer, index) => {
+    if (!layer) return;
+    const offset = -eased * stageHeight * LAYER_TRAVEL[index]!;
+    layer.style.transform = `translate3d(0, ${offset}px, 0)`;
+    layer.style.filter =
+      progress > 0 ? `blur(${progress * LAYER_BLUR}px)` : "";
+    layer.style.opacity = String(1 - progressBetween(progress, 0.05, 0.5));
   });
 };
 
-onMounted(() => {
-  observer = new IntersectionObserver(
-    (entries) => {
-      const entry = entries[0];
-      if (!entry) {
-        return;
-      }
+useScrollFrame(updateScatter);
 
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
-        isAnimated.value = true;
-        observer?.disconnect();
-      }
-    },
-    { threshold: [0, 0.4, 1] }
-  );
-
-  if (heroRef.value) {
-    observer.observe(heroRef.value);
-  }
-
-  scheduleFadeUpdate();
-  window.addEventListener("scroll", scheduleFadeUpdate, { passive: true });
-  window.addEventListener("resize", scheduleFadeUpdate);
-});
-
-watch(
-  () => props.fadeTarget,
-  () => {
-    scheduleFadeUpdate();
-  }
-);
-
-onUnmounted(() => {
-  if (observer) {
-    observer.disconnect();
-  }
-
-  if (rafId !== null) {
-    window.cancelAnimationFrame(rafId);
-    rafId = null;
-  }
-
-  window.removeEventListener("scroll", scheduleFadeUpdate);
-  window.removeEventListener("resize", scheduleFadeUpdate);
+onMounted(async () => {
+  // Start the intro once the heading font is ready, so letters don't swap
+  // fonts mid-animation.
+  await document.fonts.ready;
+  introStarted.value = true;
 });
 </script>
 
 <style lang="scss" scoped>
 .hero {
   --nav-height: #{pxToRem(60)};
-  --hero-fade: 1;
-  min-height: calc(100vh - var(--nav-height));
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  --stage-height: calc(100vh - var(--nav-height));
+  // Extra height keeps the hero pinned while the letters fly away.
+  height: calc(var(--stage-height) * 1.8);
+  position: relative;
   text-align: center;
   background: color(primary);
   color: color(black);
 
-  &-fixed {
-    position: fixed;
+  &-stage {
+    position: sticky;
     top: var(--nav-height);
-    left: 0;
-    right: 0;
-    height: calc(100vh - var(--nav-height));
+    height: var(--stage-height);
     display: flex;
     align-items: center;
     justify-content: center;
-    pointer-events: none;
-    z-index: 2;
+    overflow: hidden;
   }
 
   &-content {
@@ -168,8 +138,6 @@ onUnmounted(() => {
     align-items: center;
     gap: space(16);
     width: 100%;
-    opacity: var(--hero-fade);
-    will-change: opacity;
   }
 
   &-title {
@@ -178,28 +146,30 @@ onUnmounted(() => {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: pxToRem(4);
+    gap: 0.12em;
     font-size: clamp(pxToRem(56), 12vw, pxToRem(220));
     line-height: 0.9;
+    transition: gap 1.8s $ease-out-expo;
   }
 
-  &-char {
+  &-char,
+  &-layer {
     display: inline-block;
-    opacity: 0;
-    transform: translateY(-140%);
-    filter: blur(pxToRem(2));
-    backface-visibility: hidden;
     will-change: transform, opacity, filter;
   }
 
-  &-char-animated {
-    animation: hero-drop-in 1.25s cubic-bezier(0.22, 0.8, 0.2, 1) forwards;
+  &-char-inner {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(45%) scale(1.06);
+    filter: blur(pxToRem(14));
   }
 
   &-subtitle {
     margin: 0;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.6em;
     opacity: 0;
+    filter: blur(pxToRem(6));
   }
 
   &-note {
@@ -207,48 +177,109 @@ onUnmounted(() => {
     max-width: pxToRem(560);
     padding: 0 space(16);
     opacity: 0;
+    transform: translateY(pxToRem(14));
   }
 
-  &-subtitle-animated {
-    animation: subtitle-in 0.6s ease forwards var(--subtitle-delay);
-  }
-}
-
-@keyframes hero-drop-in {
-  0% {
+  &-scroll-cue {
+    position: absolute;
+    bottom: space(24);
+    left: 50%;
+    width: pxToRem(1);
+    height: pxToRem(48);
+    background: linear-gradient(color(black), transparent);
+    transform: translateX(-50%);
+    transform-origin: top;
     opacity: 0;
-    transform: translateY(-140%);
-    filter: blur(pxToRem(2));
+    transition: opacity 0.6s ease;
+
+    &.is-hidden {
+      visibility: hidden;
+    }
   }
 
-  60% {
-    opacity: 1;
-    transform: translateY(-8%);
-    filter: blur(0);
-  }
+  &.is-intro {
+    .hero-title {
+      gap: 0.03em;
+    }
 
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
+    .hero-char-inner {
+      animation: hero-rise 1.5s $ease-out-expo forwards;
+    }
+
+    .hero-subtitle {
+      animation: hero-platform 1.4s $ease-out-expo 0.9s forwards;
+    }
+
+    .hero-note {
+      animation: hero-note 1.2s $ease-out-expo 1.25s forwards;
+    }
+
+    .hero-scroll-cue {
+      opacity: 0.5;
+      transition-delay: 2s;
+      animation: hero-scroll-cue 2s ease-in-out 2s infinite;
+    }
   }
 }
 
-@keyframes subtitle-in {
+@keyframes hero-rise {
   to {
     opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes hero-platform {
+  to {
+    opacity: 1;
+    letter-spacing: 0.08em;
+    filter: blur(0);
+  }
+}
+
+@keyframes hero-note {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-scroll-cue {
+  0%,
+  100% {
+    transform: translateX(-50%) scaleY(0.4);
+  }
+
+  50% {
+    transform: translateX(-50%) scaleY(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero {
-    &-char,
+    height: var(--stage-height);
+
+    &-title {
+      gap: 0.03em;
+      transition: none;
+    }
+
+    &-char-inner,
     &-subtitle,
     &-note {
-      animation: none;
+      animation: none !important;
       opacity: 1;
       transform: none;
       filter: none;
+    }
+
+    &-subtitle {
+      letter-spacing: 0.08em;
+    }
+
+    &-scroll-cue {
+      display: none;
     }
   }
 }

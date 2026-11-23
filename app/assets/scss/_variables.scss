@@ -11,6 +11,7 @@ $colors: (
   "base": #e0dedb,
   "black": #15151e,
   "dark-grey": #4e4e4d,
+  "light-grey": #cac8c5,
   "dark-green": #02413b,
   "white": #ffffff,
 );
@@ -29,6 +30,9 @@ $font-weight-regular: 400;
 $font-weight-medium: 500;
 $font-weight-semibold: 600;
 $font-weight-bold: 700;
+
+// Motion
+$ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
 // Spacing scale (base unit = 1rem)
 $base-spacing: 1rem;

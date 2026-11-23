@@ -1,7 +1,11 @@
 <template>
   <div class="container">
     <div class="cards" :class="{ 'cards-showcase': isShowcase }">
-      <article v-for="car in displayedCars" :key="car.id" class="card">
+      <article
+        v-for="(car, index) in displayedCars"
+        :key="car.id"
+        v-reveal="(index % columns) * 0.15"
+        class="card">
         <div>
           <img
             v-if="car.image"
@@ -106,6 +110,9 @@ const displayedCars = computed(() => {
     .slice(0, limit)
     .map(toCarCard);
 });
+
+// Cards in one row slide in one after another.
+const columns = computed(() => (isShowcase.value ? 3 : 2));
 </script>
 
 <style lang="scss" scoped>
