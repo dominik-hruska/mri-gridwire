@@ -41,6 +41,7 @@
 import { onMounted, ref } from "vue";
 import { useScrollFrame } from "~/composables/useScrollFrame";
 import {
+  canAnimateBlur,
   clamp,
   easeInOutCubic,
   progressBetween,
@@ -68,11 +69,17 @@ const platformRef = ref<HTMLElement | null>(null);
 const noteRef = ref<HTMLElement | null>(null);
 const introStarted = ref(false);
 const hasScrolled = ref(false);
+// Blur only where it animates smoothly (not on iOS / touch devices).
+let blurEnabled: boolean | null = null;
+
+const blurFilter = (amount: number) =>
+  blurEnabled && amount > 0 ? `blur(${amount}px)` : "";
 
 const updateScatter = () => {
   const hero = heroRef.value;
   const stage = stageRef.value;
   if (!hero || !stage) return;
+  blurEnabled ??= canAnimateBlur();
 
   // 0 at the top of the page, 1 when the pinned hero is released.
   const stageHeight = stage.offsetHeight;
@@ -86,8 +93,7 @@ const updateScatter = () => {
     const speed = LETTER_SPEEDS[index % LETTER_SPEEDS.length]!;
     const offset = -eased * speed * stageHeight * LETTER_TRAVEL;
     char.style.transform = `translate3d(0, ${offset}px, 0)`;
-    char.style.filter =
-      progress > 0 ? `blur(${progress * speed * LETTER_BLUR}px)` : "";
+    char.style.filter = blurFilter(progress * speed * LETTER_BLUR);
     char.style.opacity = String(1 - progressBetween(progress, 0.3, 0.85));
   });
 
@@ -95,8 +101,7 @@ const updateScatter = () => {
     if (!layer) return;
     const offset = -eased * stageHeight * LAYER_TRAVEL[index]!;
     layer.style.transform = `translate3d(0, ${offset}px, 0)`;
-    layer.style.filter =
-      progress > 0 ? `blur(${progress * LAYER_BLUR}px)` : "";
+    layer.style.filter = blurFilter(progress * LAYER_BLUR);
     layer.style.opacity = String(1 - progressBetween(progress, 0.05, 0.5));
   });
 };
@@ -155,21 +160,31 @@ onMounted(async () => {
   &-char,
   &-layer {
     display: inline-block;
-    will-change: transform, opacity, filter;
+    will-change: transform, opacity;
+
+    @include blur-capable {
+      will-change: transform, opacity, filter;
+    }
   }
 
   &-char-inner {
     display: inline-block;
     opacity: 0;
     transform: translateY(45%) scale(1.06);
-    filter: blur(pxToRem(14));
+
+    @include blur-capable {
+      filter: blur(pxToRem(14));
+    }
   }
 
   &-subtitle {
     margin: 0;
     letter-spacing: 0.6em;
     opacity: 0;
-    filter: blur(pxToRem(6));
+
+    @include blur-capable {
+      filter: blur(pxToRem(6));
+    }
   }
 
   &-note {
@@ -222,11 +237,13 @@ onMounted(async () => {
   }
 }
 
+// `filter: none` (not blur(0)) so touch devices, which start without blur,
+// never get a filter applied.
 @keyframes hero-rise {
   to {
     opacity: 1;
     transform: none;
-    filter: blur(0);
+    filter: none;
   }
 }
 
@@ -234,7 +251,7 @@ onMounted(async () => {
   to {
     opacity: 1;
     letter-spacing: 0.08em;
-    filter: blur(0);
+    filter: none;
   }
 }
 

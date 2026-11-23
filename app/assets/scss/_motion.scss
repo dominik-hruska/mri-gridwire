@@ -4,12 +4,15 @@
 .reveal {
   opacity: 0;
   transform: translateY(pxToRem(40));
-  filter: blur(pxToRem(6));
   transition:
     opacity 1.1s $ease-out-expo,
-    transform 1.1s $ease-out-expo,
-    filter 1.1s $ease-out-expo;
+    transform 1.1s $ease-out-expo;
   transition-delay: var(--reveal-delay, 0s);
+
+  @include blur-capable {
+    filter: blur(pxToRem(6));
+    transition-property: opacity, transform, filter;
+  }
 
   &.is-revealed {
     opacity: 1;

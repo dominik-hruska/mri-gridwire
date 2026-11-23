@@ -5,3 +5,12 @@
     @content;
   }
 }
+
+// Devices with a mouse/trackpad. Animated blur filters make iOS Safari
+// stutter (and can cancel touch scrolling), so touch devices get the same
+// motion without blur. Keep in sync with BLUR_MEDIA_QUERY in utils/motion.ts.
+@mixin blur-capable {
+  @media (hover: hover) and (pointer: fine) {
+    @content;
+  }
+}
