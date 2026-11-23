@@ -1,27 +1,23 @@
 <template>
-  <section ref="heroRef" class="hero" :class="{ 'is-intro': introStarted }">
-    <div ref="stageRef" class="hero-stage">
+  <section class="hero">
+    <div class="hero-stage">
       <div class="container hero-content">
         <h1 class="hero-title" aria-label="GRIDWIRE">
           <span
             v-for="(char, index) in titleChars"
             :key="index"
-            ref="charRefs"
             class="hero-char"
+            :style="letterStyle(index)"
             aria-hidden="true">
-            <span
-              class="hero-char-inner"
-              :style="{ animationDelay: `${introDelay(index)}s` }">
-              {{ char }}
-            </span>
+            <span class="hero-char-inner">{{ char }}</span>
           </span>
         </h1>
 
-        <div ref="platformRef" class="hero-layer">
+        <div class="hero-layer" style="--travel-ratio: 0.1">
           <h4 class="hero-subtitle text-uppercase">Platform</h4>
         </div>
 
-        <div ref="noteRef" class="hero-layer">
+        <div class="hero-layer" style="--travel-ratio: 0.15">
           <p class="hero-note">
             Under Construction! Please bear with us, while we are building the
             ultimate driving and motorsport portal.
@@ -29,107 +25,43 @@
         </div>
       </div>
 
-      <span
-        class="hero-scroll-cue"
-        :class="{ 'is-hidden': hasScrolled }"
-        aria-hidden="true" />
+      <div class="hero-scroll-cue" aria-hidden="true"><span /></div>
     </div>
   </section>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from "vue";
-import { useScrollFrame } from "~/composables/useScrollFrame";
-import {
-  canAnimateBlur,
-  clamp,
-  easeInOutCubic,
-  progressBetween,
-} from "~/utils/motion";
+// All motion is pure CSS: the intro starts as soon as the page is painted
+// (no waiting for JS or fonts) and the scroll effect uses CSS scroll-driven
+// animations, which browsers run off the main thread. iOS Safari stutters
+// with JS-driven scroll effects.
 
 const titleChars = Array.from("GRIDWIRE");
 
 // Intro: letters appear from the middle outwards.
 const INTRO_STAGGER = 0.07;
-const introDelay = (index: number) =>
-  Math.abs(index - (titleChars.length - 1) / 2) * INTRO_STAGGER;
-
 // Scroll: every letter leaves at its own speed (parallax).
 const LETTER_SPEEDS = [1, 0.55, 1.35, 0.8, 1.15, 0.5, 0.95, 1.25];
-const LETTER_TRAVEL = 0.6; // of the stage height
-const LETTER_BLUR = 8; // px at full speed
-// PLATFORM and the note move slower than the letters.
-const LAYER_TRAVEL = [0.1, 0.15];
-const LAYER_BLUR = 6;
 
-const heroRef = ref<HTMLElement | null>(null);
-const stageRef = ref<HTMLElement | null>(null);
-const charRefs = ref<HTMLElement[]>([]);
-const platformRef = ref<HTMLElement | null>(null);
-const noteRef = ref<HTMLElement | null>(null);
-const introStarted = ref(false);
-const hasScrolled = ref(false);
-// Blur only where it animates smoothly (not on iOS / touch devices).
-let blurEnabled: boolean | null = null;
-
-const blurFilter = (amount: number) =>
-  blurEnabled && amount > 0 ? `blur(${amount}px)` : "";
-
-const updateScatter = () => {
-  const hero = heroRef.value;
-  const stage = stageRef.value;
-  if (!hero || !stage) return;
-  blurEnabled ??= canAnimateBlur();
-
-  // 0 at the top of the page, 1 when the pinned hero is released.
-  const stageHeight = stage.offsetHeight;
-  const pinnedDistance = Math.max(1, hero.offsetHeight - stageHeight);
-  const progress = clamp(-hero.getBoundingClientRect().top / pinnedDistance);
-  const eased = easeInOutCubic(progress);
-
-  hasScrolled.value = progress > 0.02;
-
-  charRefs.value.forEach((char, index) => {
-    const speed = LETTER_SPEEDS[index % LETTER_SPEEDS.length]!;
-    const offset = -eased * speed * stageHeight * LETTER_TRAVEL;
-    char.style.transform = `translate3d(0, ${offset}px, 0)`;
-    char.style.filter = blurFilter(progress * speed * LETTER_BLUR);
-    char.style.opacity = String(1 - progressBetween(progress, 0.3, 0.85));
-  });
-
-  [platformRef.value, noteRef.value].forEach((layer, index) => {
-    if (!layer) return;
-    const offset = -eased * stageHeight * LAYER_TRAVEL[index]!;
-    layer.style.transform = `translate3d(0, ${offset}px, 0)`;
-    layer.style.filter = blurFilter(progress * LAYER_BLUR);
-    layer.style.opacity = String(1 - progressBetween(progress, 0.05, 0.5));
-  });
-};
-
-useScrollFrame(updateScatter);
-
-onMounted(async () => {
-  // Start the intro once the heading font is ready, so letters don't swap
-  // fonts mid-animation.
-  await document.fonts.ready;
-  introStarted.value = true;
+const letterStyle = (index: number) => ({
+  "--intro-delay": `${(Math.abs(index - (titleChars.length - 1) / 2) * INTRO_STAGGER).toFixed(2)}s`,
+  "--speed": LETTER_SPEEDS[index % LETTER_SPEEDS.length],
 });
 </script>
 
 <style lang="scss" scoped>
+$ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+
 .hero {
   --nav-height: #{pxToRem(60)};
   --stage-height: calc(100vh - var(--nav-height));
-  // Extra height keeps the hero pinned while the letters fly away.
-  height: calc(var(--stage-height) * 1.8);
   position: relative;
+  height: var(--stage-height);
   text-align: center;
   background: color(primary);
   color: color(black);
 
   &-stage {
-    position: sticky;
-    top: var(--nav-height);
     height: var(--stage-height);
     display: flex;
     align-items: center;
@@ -151,125 +83,229 @@ onMounted(async () => {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.12em;
+    gap: 0.03em;
     font-size: clamp(pxToRem(56), 12vw, pxToRem(220));
     line-height: 0.9;
-    transition: gap 1.8s $ease-out-expo;
+    animation: hero-title-gap 1.8s $ease-out-expo both;
   }
 
   &-char,
   &-layer {
     display: inline-block;
-    will-change: transform, opacity;
-
-    @include blur-capable {
-      will-change: transform, opacity, filter;
-    }
   }
 
   &-char-inner {
     display: inline-block;
-    opacity: 0;
-    transform: translateY(45%) scale(1.06);
-
-    @include blur-capable {
-      filter: blur(pxToRem(14));
-    }
+    animation: hero-rise 1.5s $ease-out-expo var(--intro-delay) both;
   }
 
   &-subtitle {
     margin: 0;
-    letter-spacing: 0.6em;
-    opacity: 0;
-
-    @include blur-capable {
-      filter: blur(pxToRem(6));
-    }
+    letter-spacing: 0.08em;
+    animation: hero-platform 1.4s $ease-out-expo 0.9s both;
   }
 
   &-note {
     margin: 0;
     max-width: pxToRem(560);
     padding: 0 space(16);
-    opacity: 0;
-    transform: translateY(pxToRem(14));
+    animation: hero-note 1.2s $ease-out-expo 1.25s both;
   }
 
   &-scroll-cue {
     position: absolute;
     bottom: space(24);
     left: 50%;
-    width: pxToRem(1);
-    height: pxToRem(48);
-    background: linear-gradient(color(black), transparent);
     transform: translateX(-50%);
-    transform-origin: top;
-    opacity: 0;
-    transition: opacity 0.6s ease;
 
-    &.is-hidden {
-      visibility: hidden;
+    span {
+      display: block;
+      width: pxToRem(1);
+      height: pxToRem(48);
+      background: linear-gradient(color(black), transparent);
+      opacity: 0.5;
+      transform-origin: top;
+      animation:
+        hero-cue-in 0.6s ease 2s both,
+        hero-cue-pulse 2s ease-in-out 2s infinite;
     }
   }
 
-  &.is-intro {
-    .hero-title {
-      gap: 0.03em;
+  // Blur animates smoothly only with a mouse/trackpad (see blur-capable).
+  @include blur-capable {
+    &-char-inner {
+      animation-name: hero-rise-blur;
     }
 
-    .hero-char-inner {
-      animation: hero-rise 1.5s $ease-out-expo forwards;
-    }
-
-    .hero-subtitle {
-      animation: hero-platform 1.4s $ease-out-expo 0.9s forwards;
-    }
-
-    .hero-note {
-      animation: hero-note 1.2s $ease-out-expo 1.25s forwards;
-    }
-
-    .hero-scroll-cue {
-      opacity: 0.5;
-      transition-delay: 2s;
-      animation: hero-scroll-cue 2s ease-in-out 2s infinite;
+    &-subtitle {
+      animation-name: hero-platform-blur;
     }
   }
 }
 
-// `filter: none` (not blur(0)) so touch devices, which start without blur,
-// never get a filter applied.
+// Scroll effect: the hero stays pinned while the letters fly away.
+// Browsers without scroll-driven animations keep a static hero.
+@supports (animation-timeline: view()) {
+  .hero {
+    height: calc(var(--stage-height) * 1.8);
+    // Progress 0 at the top of the page, 1 when the pinned hero is released.
+    view-timeline-name: --hero;
+    view-timeline-inset: var(--nav-height) 0;
+
+    &-stage {
+      position: sticky;
+      top: var(--nav-height);
+    }
+
+    &-char,
+    &-layer {
+      animation:
+        hero-scatter-move $ease-in-out-cubic both,
+        hero-scatter-fade linear both;
+      animation-timeline: --hero;
+      animation-range: contain 0% contain 100%;
+    }
+
+    &-char {
+      --travel: calc(var(--stage-height) * 0.6 * var(--speed));
+    }
+
+    &-layer {
+      --travel: calc(var(--stage-height) * var(--travel-ratio));
+      animation-name: hero-scatter-move, hero-layer-fade;
+    }
+
+    &-scroll-cue {
+      animation: hero-cue-hide linear both;
+      animation-timeline: --hero;
+      animation-range: contain 0% contain 4%;
+    }
+
+    @include blur-capable {
+      &-char,
+      &-layer {
+        animation:
+          hero-scatter-move $ease-in-out-cubic both,
+          hero-scatter-fade linear both,
+          hero-scatter-blur linear both;
+        animation-timeline: --hero;
+        animation-range: contain 0% contain 100%;
+      }
+
+      &-char {
+        --blur: calc(var(--speed) * 8px);
+      }
+
+      &-layer {
+        --blur: 6px;
+        animation-name: hero-scatter-move, hero-layer-fade, hero-scatter-blur;
+      }
+    }
+  }
+}
+
+// Intro
+@keyframes hero-title-gap {
+  from {
+    gap: 0.12em;
+  }
+}
+
 @keyframes hero-rise {
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
+  from {
+    opacity: 0;
+    transform: translateY(45%) scale(1.06);
+  }
+}
+
+@keyframes hero-rise-blur {
+  from {
+    opacity: 0;
+    transform: translateY(45%) scale(1.06);
+    filter: blur(14px);
   }
 }
 
 @keyframes hero-platform {
-  to {
-    opacity: 1;
-    letter-spacing: 0.08em;
-    filter: none;
+  from {
+    opacity: 0;
+    letter-spacing: 0.6em;
+  }
+}
+
+@keyframes hero-platform-blur {
+  from {
+    opacity: 0;
+    letter-spacing: 0.6em;
+    filter: blur(6px);
   }
 }
 
 @keyframes hero-note {
-  to {
-    opacity: 1;
-    transform: none;
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }
 
-@keyframes hero-scroll-cue {
+@keyframes hero-cue-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-cue-pulse {
   0%,
   100% {
-    transform: translateX(-50%) scaleY(0.4);
+    transform: scaleY(0.4);
   }
 
   50% {
-    transform: translateX(-50%) scaleY(1);
+    transform: scaleY(1);
+  }
+}
+
+// Scroll
+@keyframes hero-scatter-move {
+  to {
+    transform: translate3d(0, calc(var(--travel) * -1), 0);
+  }
+}
+
+@keyframes hero-scatter-fade {
+  0%,
+  30% {
+    opacity: 1;
+  }
+
+  85%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-layer-fade {
+  0%,
+  5% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-scatter-blur {
+  to {
+    filter: blur(var(--blur));
+  }
+}
+
+@keyframes hero-cue-hide {
+  to {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 
@@ -277,22 +313,13 @@ onMounted(async () => {
   .hero {
     height: var(--stage-height);
 
-    &-title {
-      gap: 0.03em;
-      transition: none;
-    }
-
-    &-char-inner,
-    &-subtitle,
-    &-note {
+    &,
+    * {
       animation: none !important;
-      opacity: 1;
-      transform: none;
-      filter: none;
     }
 
-    &-subtitle {
-      letter-spacing: 0.08em;
+    &-stage {
+      position: static;
     }
 
     &-scroll-cue {
