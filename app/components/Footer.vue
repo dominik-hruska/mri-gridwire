@@ -9,12 +9,14 @@
         <div class="contact">
           <div class="wrapper-link mb-16">
             <h4 class="title-link">Phone</h4>
-            <a href="#" class="link">+420 630 777 777</a>
+            <a href="tel:+420630777777" class="link">+420 630 777 777</a>
           </div>
 
           <div class="wrapper-link mb-16">
             <h4 class="title-link">E-mail</h4>
-            <a href="#" class="link text-uppercase">gridwire@gridwire.com</a>
+            <a href="mailto:gridwire@gridwire.com" class="link text-uppercase">
+              gridwire@gridwire.com
+            </a>
           </div>
 
           <p class="mb-24">Got a question? Contact us.</p>
@@ -22,16 +24,8 @@
 
         <div class="nav">
           <nav class="text-uppercase">
-            <!-- <ul>
-              <h6>Legal</h6>
-              <li><a href="#">News</a></li>
-              <li><a href="#">Events</a></li>
-              <li><a href="#">Hubs</a></li>
-            </ul> -->
             <ul>
-              <li><a href="/motors">MRI Motors</a></li>
-              <li><a href="#">Terms</a></li>
-              <li><a href="#">Policy</a></li>
+              <li><NuxtLink to="/motors">MRI Motors</NuxtLink></li>
             </ul>
           </nav>
         </div>

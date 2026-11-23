@@ -3,7 +3,7 @@
     <div v-if="gridGalleryTiles.length" class="grid-gallery">
       <div
         v-for="(tile, index) in gridGalleryTiles"
-        :key="tile.id"
+        :key="tile.lightboxIndex"
         class="grid-gallery__tile"
         :class="{
           'grid-gallery__tile--hero': index === 0,
@@ -15,7 +15,7 @@
         @click="openLightbox(tile.lightboxIndex)"
         @keyup.enter="openLightbox(tile.lightboxIndex)"
         @keyup.space.prevent="openLightbox(tile.lightboxIndex)">
-        <img :src="tile.thumb" :alt="tile.alt" loading="lazy" />
+        <img :src="tile.src" :alt="tile.alt" loading="lazy" />
         <div
           v-if="index === gridGalleryTiles.length - 1"
           class="grid-gallery__cta grid-gallery__cta--desktop">
@@ -34,7 +34,7 @@
       <span class="separator">></span>
       <NuxtLink to="/motors">motors</NuxtLink>
       <span class="separator">></span>
-      <span>{{ listing?.name }}</span>
+      <span>{{ listing.name }}</span>
     </p>
 
     <div class="wrapper container mb-120">
@@ -96,15 +96,12 @@
       </div>
     </div>
 
-    <ContactForm
-      v-if="listing"
-      :listing-name="listing.name"
-      :listing-slug="listing.slug" />
+    <ContactForm :listing-name="listing.name" :listing-slug="listing.slug" />
 
     <div class="container mb-48">
       <h3 class="text-uppercase">You may also like</h3>
     </div>
-    <CarItems variant="showcase" :cars="showcaseCars" />
+    <CarItems variant="showcase" :cars="relatedCars" />
   </div>
 
   <div v-else class="pb-120 container">
@@ -114,177 +111,77 @@
 </template>
 
 <script lang="ts" setup>
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  shallowRef,
-  watch,
-} from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import type PhotoSwipeLightbox from "photoswipe/lightbox";
+import type { PhotoSwipeEventsMap } from "photoswipe";
 import "photoswipe/dist/photoswipe.css";
 
 import CarItems from "~/components/Motors/CarItems.vue";
-import carListingsData from "~/data/carListings.json";
-import type { CarListing } from "~/types/motors";
 import "~/assets/scss/photoswipe-overrides.scss";
 import Button from "~/components/Button.vue";
 import ContactForm from "~/components/Motors/ContactForm.vue";
-
-type PhotoSwipeLightboxCtor = typeof import("photoswipe/lightbox").default;
+import {
+  carListings,
+  findCarListing,
+  findPhotoIndex,
+  getListingPhotos,
+} from "~/utils/carListings";
 
 type GallerySlide = {
-  id: string;
-  file: string;
   src: string;
-  thumb: string;
-  msrc: string;
   width: number;
   height: number;
   alt: string;
 };
 
 type GridTile = GallerySlide & { lightboxIndex: number };
-type Dimensions = { width: number; height: number };
+type PswpSlide = PhotoSwipeEventsMap["slideInit"]["slide"];
+
+const DEFAULT_PHOTO_WIDTH = 2048;
+const DEFAULT_PHOTO_HEIGHT = 1365;
+const GRID_TILES = 5;
+const VISIBLE_DETAILS = 4;
+const RELATED_CARS = 3;
 
 const route = useRoute();
+const slug = computed(() => String(route.params.slug ?? ""));
+const listing = computed(() => findCarListing(slug.value) ?? null);
 
-const showcaseCars = [
-  "mercedes-amg-gt-black",
-  "audi-r8-performance",
-  "mercedes-amg-gt-black",
-] as const;
+if (!listing.value && import.meta.server) {
+  const event = useRequestEvent();
+  if (event) setResponseStatus(event, 404, "Vehicle not found");
+}
 
-const listings = carListingsData as CarListing[];
-const fallbackListing = listings[0] ?? null;
+const truncate = (text: string, max: number) =>
+  text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 
-const assetManifest = import.meta.glob<string>("~/assets/images/**/*", {
-  eager: true,
-  import: "default",
+useSeoMeta({
+  title: () => listing.value?.name ?? "Vehicle not found",
+  ogTitle: () => listing.value?.name ?? "Vehicle not found",
+  description: () =>
+    listing.value ? truncate(listing.value.about, 160) : undefined,
+  ogDescription: () =>
+    listing.value ? truncate(listing.value.about, 160) : undefined,
 });
 
-const assetMap = Object.entries(assetManifest).reduce<Record<string, string>>(
-  (acc, [path, url]) => {
-    const normalized = path
-      .replace(/^.*assets[\\/]/, "")
-      .replace(/^images[\\/]/, "")
-      .replace(/\\/g, "/");
-
-    acc[normalized] = url;
-    acc[`images/${normalized}`] = url;
-    return acc;
-  },
-  {}
+const relatedCars = computed(() =>
+  carListings
+    .filter((car) => car.slug !== slug.value)
+    .slice(0, RELATED_CARS)
+    .map((car) => car.slug)
 );
-
-const imageDimensions = shallowRef<Record<string, Dimensions>>({});
-
-const ensureImageDimensions = (key: string, url: string) => {
-  if (!import.meta.client) return;
-  if (!key || imageDimensions.value[key]) return;
-
-  const img = new Image();
-  img.onload = () => {
-    imageDimensions.value = {
-      ...imageDimensions.value,
-      [key]: {
-        width: img.naturalWidth || 1920,
-        height: img.naturalHeight || 1280,
-      },
-    };
-  };
-  img.src = url;
-};
-
-const getImageDimensions = (
-  primary: string,
-  fallback: Dimensions,
-  aliases: string[] = []
-) => {
-  const map = imageDimensions.value;
-  if (primary && map[primary]) return map[primary];
-  for (const alias of aliases) {
-    if (alias && map[alias]) {
-      return map[alias];
-    }
-  }
-  return fallback;
-};
-
-const buildFolderSlides = (listing: CarListing): GallerySlide[] => {
-  const folder = listing.gallery.folder;
-  if (!folder) return [];
-
-  const normalizedFolder = folder
-    .replace(/\\/g, "/")
-    .replace(/^\.?\//, "")
-    .replace(/^images\//, "");
-
-  if (!normalizedFolder) return [];
-
-  const seen = new Set<string>();
-
-  const entries = Object.entries(assetMap)
-    .map(([key, url]) => ({
-      relative: key.replace(/^images\//, ""),
-      url,
-    }))
-    .filter(({ relative }) => {
-      if (!relative.startsWith(normalizedFolder)) return false;
-      if (seen.has(relative)) return false;
-      seen.add(relative);
-      return true;
-    })
-    .sort((a, b) => a.relative.localeCompare(b.relative));
-
-  const width = listing.gallery.width ?? 1920;
-  const height = listing.gallery.height ?? 1280;
-
-  return entries.map(({ relative, url }, index) => {
-    const fileName = relative.split("/").pop() ?? relative;
-    const id =
-      fileName.replace(/\.[^.]+$/, "") || `${listing.slug}-photo-${index + 1}`;
-
-    ensureImageDimensions(relative, url);
-    if (fileName) {
-      ensureImageDimensions(fileName, url);
-    }
-
-    const dimensions = getImageDimensions(
-      relative,
-      {
-        width,
-        height,
-      },
-      fileName ? [fileName] : []
-    );
-
-    return {
-      id,
-      file: relative,
-      src: url,
-      thumb: url,
-      msrc: url,
-      width: dimensions.width,
-      height: dimensions.height,
-      alt: `${listing.name} photo ${index + 1}`,
-    };
-  });
-};
-
-const listing = computed<CarListing | null>(() => {
-  const slug = String(route.params.slug ?? "");
-  return listings.find((entry) => entry.slug === slug) ?? fallbackListing;
-});
 
 const summaryStats = computed(() => listing.value?.summaryStats ?? []);
 const detailStats = computed(() => listing.value?.details ?? []);
 const showAllDetails = ref(false);
 const visibleDetails = computed(() =>
-  showAllDetails.value ? detailStats.value : detailStats.value.slice(0, 4)
+  showAllDetails.value
+    ? detailStats.value
+    : detailStats.value.slice(0, VISIBLE_DETAILS)
 );
-const hasMoreDetails = computed(() => detailStats.value.length > 4);
+const hasMoreDetails = computed(
+  () => detailStats.value.length > VISIBLE_DETAILS
+);
 const detailToggleLabel = computed(() =>
   showAllDetails.value ? "Hide details" : "View more details"
 );
@@ -294,226 +191,46 @@ const toggleDetails = () => {
 };
 
 const scrollToContactForm = () => {
-  if (!import.meta.client) return;
-  const target = document.getElementById("contact-form");
-  if (!target) return;
-
-  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  document
+    .getElementById("contact-form")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
-const resolveAssetPath = (file: string) => {
-  const sanitized = file.replace(/\\/g, "/");
-  const normalized = sanitized.replace(/^\.?\//, "").replace(/^images\//, "");
-  const candidates = [
-    normalized,
-    `images/${normalized}`,
-    sanitized,
-    `./${normalized}`,
-  ];
-
-  for (const key of candidates) {
-    if (assetMap[key]) {
-      return assetMap[key];
-    }
-  }
-
-  if (import.meta.dev) {
-    console.warn(`[motors] Missing asset for ${file}`);
-  }
-
-  return "";
-};
-
-const normalizeGalleryPath = (file: string) =>
-  file.replace(/\\/g, "/").replace(/^\.?\//, "").replace(/^images\//, "");
-
-const resolveGridFile = (file: string, folder?: string) => {
-  const normalizedFile = normalizeGalleryPath(file);
-  if (!normalizedFile) return null;
-
-  const normalizedFolder = folder ? normalizeGalleryPath(folder) : "";
-  const candidates: string[] = [];
-
-  if (normalizedFolder && !normalizedFile.includes("/")) {
-    candidates.push(`${normalizedFolder}/${normalizedFile}`);
-  }
-
-  candidates.push(normalizedFile);
-
-  for (const candidate of candidates) {
-    const src = resolveAssetPath(candidate);
-    if (src) {
-      return { file: candidate, src };
-    }
-  }
-
-  return null;
-};
-
-const buildGridSlides = (listing: CarListing): GallerySlide[] => {
-  const grid = listing.gallery.grid ?? [];
-  if (!grid.length) return [];
-
-  const width = listing.gallery.width ?? 1920;
-  const height = listing.gallery.height ?? 1280;
-
-  return grid
-    .map((entry, index) => {
-      const resolved = resolveGridFile(entry, listing.gallery.folder);
-      if (!resolved) return null;
-
-      const { file, src } = resolved;
-      const basename = file.split("/").pop() || "";
-
-      ensureImageDimensions(file, src);
-      if (basename) {
-        ensureImageDimensions(basename, src);
-      }
-
-      const dimensions = getImageDimensions(
-        file,
-        { width, height },
-        basename ? [basename] : []
-      );
-
-      const id =
-        basename.replace(/\.[^.]+$/, "") ||
-        `${listing.slug}-photo-${index + 1}`;
-
-      return {
-        id,
-        file,
-        src,
-        thumb: src,
-        msrc: src,
-        width: dimensions.width,
-        height: dimensions.height,
-        alt: `${listing.name} photo ${index + 1}`,
-      };
-    })
-    .filter((slide): slide is GallerySlide => Boolean(slide));
-};
+const photos = computed(() =>
+  listing.value ? getListingPhotos(listing.value) : []
+);
 
 const gallerySlides = computed<GallerySlide[]>(() => {
-  if (!listing.value) return [];
+  const current = listing.value;
+  if (!current) return [];
 
-  const folderSlides = buildFolderSlides(listing.value);
-  if (folderSlides.length) {
-    return folderSlides;
-  }
+  const width = current.gallery.width ?? DEFAULT_PHOTO_WIDTH;
+  const height = current.gallery.height ?? DEFAULT_PHOTO_HEIGHT;
 
-  const manualSlides = listing.value.gallery.all ?? [];
-  if (manualSlides.length) {
-    const width = listing.value.gallery.width ?? 1920;
-    const height = listing.value.gallery.height ?? 1280;
-
-    return manualSlides
-      .map((image, index) => {
-        const normalizedFile = image.file
-          .replace(/\\/g, "/")
-          .replace(/^\.?\//, "")
-          .replace(/^images\//, "");
-
-        const src = resolveAssetPath(normalizedFile);
-        if (!src) return null;
-
-        const basename = normalizedFile.split("/").pop() || "";
-        ensureImageDimensions(normalizedFile, src);
-        if (basename) {
-          ensureImageDimensions(basename, src);
-        }
-
-        const thumbPath = (image.thumb ?? image.file)
-          .replace(/\\/g, "/")
-          .replace(/^\.?\//, "")
-          .replace(/^images\//, "");
-        const thumbUrl = resolveAssetPath(thumbPath) || src;
-
-        const id =
-          image.id ||
-          image.file.replace(/\.[^.]+$/, "") ||
-          `${listing.value?.slug ?? "photo"}-${index + 1}`;
-
-        const dimensions = getImageDimensions(
-          normalizedFile,
-          { width: image.width ?? width, height: image.height ?? height },
-          basename ? [basename] : []
-        );
-
-        return {
-          id,
-          file: normalizedFile,
-          src,
-          thumb: thumbUrl,
-          msrc: thumbUrl,
-          width: dimensions.width,
-          height: dimensions.height,
-          alt:
-            image.alt ||
-            `${listing.value?.name ?? "Vehicle"} photo ${index + 1}`,
-        };
-      })
-      .filter((slide): slide is GallerySlide => Boolean(slide));
-  }
-
-  if (listing.value.gallery.grid && listing.value.gallery.grid.length) {
-    return buildGridSlides(listing.value);
-  }
-
-  return [];
+  return photos.value.map((photo, index) => ({
+    src: photo.url,
+    width,
+    height,
+    alt: `${current.name} photo ${index + 1}`,
+  }));
 });
 
 const gridGalleryTiles = computed<GridTile[]>(() => {
-  if (!listing.value) return [];
+  const current = listing.value;
   const slides = gallerySlides.value;
-  if (!slides.length) return [];
-  const indexMap = slides.reduce<Record<string, number>>((acc, slide, idx) => {
-    acc[slide.id] = idx;
-    acc[slide.file] = idx;
-    const basename = slide.file.split("/").pop();
-    if (basename) {
-      acc[basename] = idx;
-    }
-    return acc;
-  }, {});
+  if (!current || !slides.length) return [];
 
-  const preferredTargets =
-    listing.value.gallery.grid && listing.value.gallery.grid.length
-      ? listing.value.gallery.grid
-      : slides.slice(0, 5).map((slide) => slide.file);
+  const gridIndexes = (current.gallery.grid ?? [])
+    .map((file) => findPhotoIndex(current, photos.value, file))
+    .filter(
+      (index, position, all) => index !== -1 && all.indexOf(index) === position
+    );
 
-  const normalizedTargets = preferredTargets
-    .map((target) =>
-      target
-        ? target
-            .replace(/\\/g, "/")
-            .replace(/^\.?\//, "")
-            .replace(/^images\//, "")
-        : ""
-    )
-    .filter(Boolean);
+  const indexes = gridIndexes.length
+    ? gridIndexes
+    : slides.slice(0, GRID_TILES).map((_, index) => index);
 
-  const tiles = normalizedTargets
-    .filter((target, idx, arr) => arr.indexOf(target) === idx)
-    .map((target) => {
-      const index = indexMap[target];
-      if (typeof index !== "number") return null;
-
-      return {
-        ...slides[index],
-        lightboxIndex: index,
-      };
-    })
-    .filter((tile): tile is GridTile => Boolean(tile));
-
-  if (tiles.length) {
-    return tiles;
-  }
-
-  return slides.slice(0, Math.min(5, slides.length)).map((slide, idx) => ({
-    ...slide,
-    lightboxIndex: idx,
-  }));
+  return indexes.map((index) => ({ ...slides[index]!, lightboxIndex: index }));
 });
 
 const totalPhotos = computed(() => gallerySlides.value.length);
@@ -522,8 +239,26 @@ const viewAllLabel = computed(() =>
 );
 
 const lightbox = shallowRef<PhotoSwipeLightbox | null>(null);
-const isMounted = ref(false);
-let lightboxCtor: PhotoSwipeLightboxCtor | null = null;
+let isUnmounted = false;
+
+/**
+ * Slides start with the listing's default photo size. Once the photo is
+ * loaded, switch to its real size so e.g. portrait photos are not stretched.
+ */
+const fitSlideToPhoto = (slide: PswpSlide, relayout: boolean) => {
+  const img = slide.content.element;
+  if (!(img instanceof HTMLImageElement) || !img.naturalWidth) return;
+
+  const { naturalWidth: width, naturalHeight: height } = img;
+  if (slide.width === width && slide.height === height) return;
+
+  Object.assign(slide.data, { width, height });
+  slide.content.width = width;
+  slide.content.height = height;
+  slide.width = width;
+  slide.height = height;
+  if (relayout) slide.resize();
+};
 
 const registerThumbStrip = (
   instance: PhotoSwipeLightbox,
@@ -551,9 +286,8 @@ const registerThumbStrip = (
             `Go to photo ${slideIndex + 1} of ${slides.length}`
           );
           const thumbImage = document.createElement("img");
-          thumbImage.src = slide.thumb || slide.src;
-          thumbImage.alt =
-            slide.alt || `Go to photo ${slideIndex + 1} of ${slides.length}`;
+          thumbImage.src = slide.src;
+          thumbImage.alt = slide.alt;
           thumbImage.loading = "lazy";
           button.appendChild(thumbImage);
 
@@ -585,20 +319,17 @@ const registerThumbStrip = (
 };
 
 const createLightbox = async () => {
-  if (!gallerySlides.value.length) {
-    lightbox.value?.destroy();
-    lightbox.value = null;
-    return;
-  }
-
-  const slidesForLightbox = gallerySlides.value;
-  const module = lightboxCtor ?? (await import("photoswipe/lightbox")).default;
-  lightboxCtor = module;
-
   lightbox.value?.destroy();
+  lightbox.value = null;
 
-  const instance = new module({
-    dataSource: slidesForLightbox,
+  const slides = gallerySlides.value;
+  if (!slides.length) return;
+
+  const { default: Lightbox } = await import("photoswipe/lightbox");
+  if (isUnmounted) return;
+
+  const instance = new Lightbox({
+    dataSource: slides,
     loop: true,
     bgOpacity: 0.95,
     paddingFn: () => ({
@@ -610,24 +341,17 @@ const createLightbox = async () => {
     pswpModule: () => import("photoswipe"),
   });
 
-  registerThumbStrip(instance, slidesForLightbox);
+  instance.on("slideInit", ({ slide }) => fitSlideToPhoto(slide, false));
+  instance.on("loadComplete", ({ slide }) => fitSlideToPhoto(slide, true));
+  registerThumbStrip(instance, slides);
   instance.init();
   lightbox.value = instance;
 };
 
-onMounted(async () => {
-  await createLightbox();
-  isMounted.value = true;
-});
+onMounted(createLightbox);
 
-watch(
-  () => gallerySlides.value,
-  async () => {
-    if (!isMounted.value) return;
-    await createLightbox();
-  },
-  { deep: true }
-);
+// Rebuild the gallery only when a different car is shown.
+watch(slug, createLightbox);
 
 const openLightbox = (startIndex = 0) => {
   lightbox.value?.loadAndOpen(startIndex);
@@ -640,6 +364,7 @@ const tileAriaLabel = (tile: GridTile, index: number) => {
 };
 
 onBeforeUnmount(() => {
+  isUnmounted = true;
   lightbox.value?.destroy();
   lightbox.value = null;
 });

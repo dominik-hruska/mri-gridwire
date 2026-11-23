@@ -18,6 +18,19 @@ export default defineNuxtConfig({
 
   modules: ["@nuxt/fonts"],
 
+  hooks: {
+    // Car photos are imported via import.meta.glob, so Nuxt would add a
+    // prefetch hint for every photo of every car on every page. Drop them;
+    // photos are loaded only when actually shown.
+    "build:manifest": (manifest) => {
+      for (const chunk of Object.values(manifest)) {
+        chunk.assets = chunk.assets?.filter(
+          (asset) => !/\.(jpe?g|png|webp|avif)$/i.test(asset)
+        );
+      }
+    },
+  },
+
   css: ["@/assets/scss/main.scss"],
 
   fonts: {

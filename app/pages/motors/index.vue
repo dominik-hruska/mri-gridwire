@@ -14,4 +14,10 @@
 
 <script lang="ts" setup>
 import CarItems from "~/components/Motors/CarItems.vue";
+
+useSeoMeta({
+  title: "Motors",
+  description:
+    "Beautiful cars that we'd love to buy and drive ourselves, found, listed and verified for you.",
+});
 </script>

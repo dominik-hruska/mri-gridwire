@@ -3,22 +3,16 @@ export interface StatPair {
   value: string;
 }
 
-export interface CarListingGalleryImage {
-  id?: string;
-  file: string;
-  alt?: string;
-  width?: number;
-  height?: number;
-  thumb?: string;
-}
-
 export interface CarListingGallery {
-  folder?: string;
+  /** Folder inside assets/images with all photos of the car. */
+  folder: string;
+  /** Cover photo used on cards. */
+  primary?: string;
+  /** Photos shown in the detail page grid (first one is the big tile). */
   grid?: string[];
-  all?: CarListingGalleryImage[];
+  /** Default photo size; the real size is corrected once the photo loads. */
   width?: number;
   height?: number;
-  primary?: string;
 }
 
 export interface CarListing {
@@ -27,7 +21,6 @@ export interface CarListing {
   price: string;
   subtitle: string;
   location: string;
-  breadcrumbs?: string[];
   about: string;
   summaryStats: StatPair[];
   details: StatPair[];

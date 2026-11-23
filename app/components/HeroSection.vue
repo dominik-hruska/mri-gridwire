@@ -20,6 +20,10 @@
           ]">
           Platform
         </h4>
+        <p :class="['hero-note', { 'hero-subtitle-animated': isAnimated }]">
+          Under Construction! Please bear with us, while we are building the
+          ultimate driving and motorsport portal.
+        </p>
       </div>
     </div>
   </section>
@@ -198,6 +202,13 @@ onUnmounted(() => {
     opacity: 0;
   }
 
+  &-note {
+    margin: 0;
+    max-width: pxToRem(560);
+    padding: 0 space(16);
+    opacity: 0;
+  }
+
   &-subtitle-animated {
     animation: subtitle-in 0.6s ease forwards var(--subtitle-delay);
   }
@@ -232,7 +243,8 @@ onUnmounted(() => {
 @media (prefers-reduced-motion: reduce) {
   .hero {
     &-char,
-    &-subtitle {
+    &-subtitle,
+    &-note {
       animation: none;
       opacity: 1;
       transform: none;

@@ -40,11 +40,16 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import carListingsData from "~/data/carListings.json";
 import type { CarListing } from "~/types/motors";
+import {
+  carListings,
+  findCarListing,
+  getListingCover,
+} from "~/utils/carListings";
 
 type Props = {
   variant?: "default" | "showcase";
+  /** Slugs of the cars to show; without it the first cars are shown. */
   cars?: readonly string[];
   limit?: number;
 };
@@ -61,156 +66,15 @@ interface CarCard {
 
 const props = withDefaults(defineProps<Props>(), {
   variant: "default",
-  cars: () => [] as readonly string[],
+  cars: undefined,
+  limit: undefined,
 });
-
-const listings = carListingsData as CarListing[];
-
-const assetManifest = import.meta.glob<string>("~/assets/images/**/*", {
-  eager: true,
-  import: "default",
-});
-
-const assetEntries = Object.entries(assetManifest).map(([path, url]) => ({
-  relative: path
-    .replace(/^.*assets[\\/]/, "")
-    .replace(/^images[\\/]/, "")
-    .replace(/\\/g, "/"),
-  url,
-}));
-
-const assetMap = assetEntries.reduce<Record<string, string>>(
-  (acc, { relative, url }) => {
-    acc[relative] = url;
-    acc[`images/${relative}`] = url;
-    return acc;
-  },
-  {}
-);
-
-const normalizeAssetPath = (file: string) =>
-  file
-    .replace(/\\/g, "/")
-    .replace(/^\.?\//, "")
-    .replace(/^images\//, "");
-
-const resolveAssetPath = (file: string) => {
-  const normalized = normalizeAssetPath(file);
-  const candidates = [normalized, `images/${normalized}`];
-  for (const key of candidates) {
-    if (assetMap[key]) return assetMap[key];
-  }
-  return "";
-};
-
-const resolveGalleryAsset = (file: string, folder?: string) => {
-  const normalizedFile = normalizeAssetPath(file);
-  if (!normalizedFile) return "";
-
-  const normalizedFolder = folder
-    ? normalizeAssetPath(folder).replace(/\/$/, "")
-    : "";
-  const candidates: string[] = [];
-
-  if (normalizedFolder && !normalizedFile.includes("/")) {
-    candidates.push(`${normalizedFolder}/${normalizedFile}`);
-  }
-
-  candidates.push(normalizedFile);
-
-  for (const candidate of candidates) {
-    const resolved = resolveAssetPath(candidate);
-    if (resolved) return resolved;
-  }
-
-  return "";
-};
-
-const isPrimaryFile = (file?: string) => {
-  if (!file) return false;
-  const filename = normalizeAssetPath(file).split("/").pop() ?? "";
-  const basename = filename.replace(/\.[^/.]+$/, "").toLowerCase();
-  return basename === "primary";
-};
-
-const findFolderImage = (folder?: string) => {
-  if (!folder) return "";
-  const normalizedFolder = normalizeAssetPath(folder);
-  const inFolder = assetEntries
-    .filter(({ relative }) => relative.startsWith(normalizedFolder))
-    .sort((a, b) => a.relative.localeCompare(b.relative));
-
-  // Prefer a file named "primary.*" inside the folder
-  const primary = inFolder.find(({ relative }) => isPrimaryFile(relative));
-  if (primary) return primary.url;
-
-  return inFolder[0]?.url ?? "";
-};
 
 const collectFacts = (listing: CarListing) => {
-  const stats = listing.summaryStats
-    ?.map((stat) => stat.value)
-    ?.filter(Boolean);
-  if (stats && stats.length) return stats;
+  const stats = listing.summaryStats.map((stat) => stat.value).filter(Boolean);
+  if (stats.length) return stats;
 
-  const details = listing.details
-    ?.map((detail) => detail.value)
-    ?.filter(Boolean);
-  return details && details.length ? details : [];
-};
-
-const getListingImage = (listing: CarListing) => {
-  const primary = listing.gallery["primary"];
-  if (primary) {
-    const resolved = resolveGalleryAsset(primary, listing.gallery.folder);
-    if (resolved) return resolved;
-  }
-
-  const gridCandidates = listing.gallery.grid ?? [];
-
-  if (gridCandidates.length) {
-    const primaryFromGrid = gridCandidates.find((file) => isPrimaryFile(file));
-    if (primaryFromGrid) {
-      const resolved = resolveGalleryAsset(
-        primaryFromGrid,
-        listing.gallery.folder
-      );
-      if (resolved) return resolved;
-    }
-
-    for (const candidate of gridCandidates) {
-      const resolved = resolveGalleryAsset(candidate, listing.gallery.folder);
-      if (resolved) return resolved;
-    }
-
-    return "";
-  }
-
-  // 1) Explicit primary in gallery.all (id === "primary" or filename "primary.*")
-  const primaryFromAll = listing.gallery.all?.find(
-    (image) => image.id === "primary" || isPrimaryFile(image.file)
-  );
-  if (primaryFromAll) {
-    const resolved = resolveGalleryAsset(
-      primaryFromAll.file,
-      listing.gallery.folder
-    );
-    if (resolved) return resolved;
-  }
-
-  const manualCandidates =
-    listing.gallery.all?.map((image) => image.file) ?? [];
-  const candidates = [...manualCandidates];
-
-  for (const candidate of candidates) {
-    const resolved = resolveGalleryAsset(candidate, listing.gallery.folder);
-    if (resolved) return resolved;
-  }
-
-  const folderImage = findFolderImage(listing.gallery.folder);
-  if (folderImage) return folderImage;
-
-  return "";
+  return listing.details.map((detail) => detail.value).filter(Boolean);
 };
 
 const toCarCard = (listing: CarListing): CarCard => ({
@@ -220,29 +84,27 @@ const toCarCard = (listing: CarListing): CarCard => ({
   subtitle: listing.subtitle,
   price: listing.price,
   facts: collectFacts(listing),
-  image: getListingImage(listing),
+  image: getListingCover(listing),
 });
-
-const allCars: CarCard[] = listings.map(toCarCard);
-
-const carLookup = allCars.reduce<Record<string, CarCard>>((acc, car) => {
-  acc[car.id] = car;
-  return acc;
-}, {});
 
 const isShowcase = computed(() => props.variant === "showcase");
 
 const displayedCars = computed(() => {
   const limit = props.limit ?? (isShowcase.value ? 3 : 2);
 
-  if (!isShowcase.value) return allCars.slice(0, limit);
+  if (!props.cars) return carListings.slice(0, limit).map(toCarCard);
 
-  const explicit = props.cars
-    .map((id) => carLookup[id])
-    .filter((car): car is CarCard => Boolean(car))
-    .slice(0, limit);
-
-  return explicit.length > 0 ? explicit : allCars.slice(0, limit);
+  return props.cars
+    .map((slug) => {
+      const listing = findCarListing(slug);
+      if (!listing && import.meta.dev) {
+        console.warn(`[motors] Unknown car slug "${slug}"`);
+      }
+      return listing;
+    })
+    .filter((listing): listing is CarListing => Boolean(listing))
+    .slice(0, limit)
+    .map(toCarCard);
 });
 </script>
 

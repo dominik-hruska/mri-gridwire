@@ -4,8 +4,6 @@
       <div>
         <HeroSection :fade-target="mottoRef" />
 
-        <!-- <Projects /> -->
-
         <div ref="mottoRef">
           <Motto />
         </div>
@@ -13,9 +11,12 @@
 
       <div>
         <div class="container mb-48">
-          <h3 class="text-uppercase mb-8">Top offers</h3>
+          <h3 class="text-uppercase mb-8">Gridwire Motors</h3>
           <p class="color-dark-grey">
-            Premium listings with verified history and quality documentation.
+            Beautiful cars that we'd love to buy and drive ourselves, found,
+            listed and verified for you. From the ultimate peacocking garage
+            queens to cars that you can really use as beaters, but were deeply
+            loved and have a genuine soul.
           </p>
         </div>
 
@@ -39,7 +40,6 @@
 
 <script lang="ts" setup>
 import { ref } from "vue";
-// import Projects from "~/components/Projects.vue";
 import Motto from "~/components/Motto.vue";
 import CarItems from "~/components/Motors/CarItems.vue";
 import HeroSection from "~/components/HeroSection.vue";
@@ -47,10 +47,11 @@ import Button from "~/components/Button.vue";
 
 const mottoRef = ref<HTMLElement | null>(null);
 
+// The section above shows the first two listings, so pick different cars here.
 const showcaseCars = [
-  "mercedes-amg-gt-black",
-  "audi-r8-performance",
-  "mercedes-amg-gt-black",
+  "porsche-9921-turboswhite",
+  "porsche-9912-turbo",
+  "porsche-9911-turbos",
 ] as const;
 </script>
 

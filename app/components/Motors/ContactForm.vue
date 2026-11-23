@@ -42,8 +42,7 @@
           v-model.trim="form.message"
           name="message"
           rows="5"
-          required
-          :placeholder="defaultMessage" />
+          required />
       </div>
 
       <Button black type="submit" :disabled="status === 'loading'">
@@ -76,16 +75,15 @@ const formToken = computed(() => config.public.contactFormToken?.trim() ?? "");
 const status = ref<Status>("idle");
 const errorMsg = ref<string>("");
 
+const defaultMessage = () =>
+  `Hi, I'm interested in ${props.listingName}. Is it still available?`;
+
 const form = reactive({
   name: "",
   email: "",
-  message: "",
+  message: defaultMessage(),
   botField: "",
 });
-
-const defaultMessage = computed(
-  () => `Hi, I'm interested in ${props.listingName}. Is it still available?`
-);
 
 const onSubmit = async (event: Event) => {
   event.preventDefault();
@@ -131,7 +129,7 @@ const onSubmit = async (event: Event) => {
     status.value = "success";
     form.name = "";
     form.email = "";
-    form.message = "";
+    form.message = defaultMessage();
     form.botField = "";
   } catch (e: any) {
     status.value = "error";

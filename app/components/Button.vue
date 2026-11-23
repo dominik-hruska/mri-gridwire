@@ -13,7 +13,6 @@
     <span>
       <slot />
     </span>
-    <span v-if="props.isIcon" class="ms-8">⏷</span>
   </NuxtLink>
   <button
     v-else
@@ -29,7 +28,6 @@
     <span>
       <slot />
     </span>
-    <span v-if="props.isIcon" class="ms-8">⏷</span>
   </button>
 </template>
 
@@ -37,13 +35,11 @@
 const props = withDefaults(
   defineProps<{
     to?: string;
-    isIcon?: boolean;
     black?: boolean;
     outline?: boolean;
   }>(),
   {
     to: undefined,
-    isIcon: false,
     black: false,
     outline: false,
   }

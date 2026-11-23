@@ -5,7 +5,6 @@
     "price": "185 000 €",
     "subtitle": "Burmeister · Full Service",
     "location": "Prague, Czech Republic",
-    "breadcrumbs": ["gridwire", "motors", "Porsche 992.1 Turbo"],
     "about": "Purchased new in Germany, one owner in the Czech Republic, car is very well equipped, Approved till 2028, with services carried out in Porsche Centre Prosek, fairly attractive price due to unfortunate accident damage",
     "summaryStats": [
       { "label": "year", "value": "2023" },
@@ -31,7 +30,7 @@
     ],
     "gallery": {
       "folder": "porsche/9921-turboblack",
-      "primary": "DSC_8602.jpg",
+      "primary": "DSC_5279.jpg",
       "grid": [
         "DSC_5279.jpg",
         "DSC_5433.jpg",
@@ -49,7 +48,6 @@
     "price": "210 000 €",
     "subtitle": "PCCB · Bose",
     "location": "Prague, Czech Republic",
-    "breadcrumbs": ["gridwire", "motors", "Porsche 992.1 Turbo S"],
     "about": "Second owner in the Czech Republic, car exchanged hands in 2023, at 7000 tkm, well stored car with occasional use, mostly for longer trips to Luxembourg, France or Italy - low hard usage, very basic \"classic\" spec black on black with minor red details - fairly understated specification",
     "summaryStats": [
       { "label": "year", "value": "2021" },
@@ -94,7 +92,6 @@
     "price": "210 000 €",
     "subtitle": "PCCB · Sport Exhaust · Sport Design",
     "location": "Prague, Czech Republic",
-    "breadcrumbs": ["gridwire", "motors", "Porsche 992.1 Turbo S"],
     "about": "Purchased in 2023/2024 in Porsche Zentrum Munich, Olympia Park, car has approved until 2026, very tasteful specification with Aerokit, Grey Interior with Matching Chrono and Various other highly specced options",
     "summaryStats": [
       { "label": "year", "value": "2021" },
@@ -139,7 +136,6 @@
     "price": "149 753 €",
     "subtitle": "Carbon interior",
     "location": "Prague, Czech Republic",
-    "breadcrumbs": ["gridwire", "motors", "Porsche 991.2 Turbo"],
     "about": "Third owner in the Czech Republic, car first registered in Porsche Centre Prague, first ownership exchanged in 2021, purchased in 2023 by current owner with Approved until 2029, car in pristine condition, with second PPF, first installed at 6000 TKM, second at 17000 with ceramic sealant renewed every 2 years",
     "summaryStats": [
       { "label": "year", "value": "2016" },
@@ -183,7 +179,6 @@
     "price": "139 990 €",
     "subtitle": "PCCB · Carbon interior",
     "location": "Prague, Czech Republic",
-    "breadcrumbs": ["gridwire", "motors", "Porsche 991.1 Turbo S"],
     "about": "Full History since 2014 in Porsche Centrum Saarbrucken, Full Approved Until 2029, Classic Colour Combination \"Black on Cartier\", with full Carrera Red Interior and Gloss Black Outside, Car is fully covered in PPF with last service done in 2025 Summer with all fluids and oils changed",
     "summaryStats": [
       { "label": "year", "value": "2014" },
