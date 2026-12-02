@@ -5,6 +5,10 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
   runtimeConfig: {
+    // Server-only Storyblok preview token, set at runtime through
+    // NUXT_STORYBLOK_PREVIEW_TOKEN. Keep the default empty so the token never
+    // ends up in the build output (Netlify secret scanning fails the build).
+    storyblokPreviewToken: "",
     public: {
       contactFormEndpoint: process.env.NUXT_PUBLIC_CONTACT_FORM_ENDPOINT ?? "",
       contactFormToken: process.env.NUXT_PUBLIC_CONTACT_FORM_TOKEN ?? "",
