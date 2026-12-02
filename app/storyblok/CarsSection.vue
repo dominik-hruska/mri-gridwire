@@ -14,9 +14,10 @@
     </div>
 
     <CarItems
+      v-if="cardLabels"
       :cars="cars"
-      :variant="blok.layout === 'three-columns' ? 'showcase' : 'default'"
-      :detail-label="settings?.label_detail_button" />
+      :labels="cardLabels"
+      :variant="blok.layout === 'three-columns' ? 'showcase' : 'default'" />
 
     <div v-if="blok.button_label && buttonLink" v-reveal class="container btn-wrapper">
       <Button :to="buttonLink">{{ blok.button_label }}</Button>
@@ -49,6 +50,8 @@ const cars = computed(() => {
   const limit = Number(props.blok.limit) || 0;
   return limit > 0 ? list.slice(0, limit) : list;
 });
+
+const cardLabels = computed(() => (settings.value ? carCardLabels(settings.value) : null));
 
 const buttonLink = computed(() => resolveLink(props.blok.button_link));
 </script>
