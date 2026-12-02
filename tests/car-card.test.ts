@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardGallery, morePhotosText } from "../app/utils/carCard";
+import { cardGallery, morePhotosText, slideAfterDrag } from "../app/utils/carCard";
 import type { CarPhoto } from "../app/types/car";
 
 const photos = (count: number): CarPhoto[] =>
@@ -47,5 +47,32 @@ describe("morePhotosText", () => {
 
   it("falls back to the total when the label is empty", () => {
     expect(morePhotosText({ ...labels, morePhotos: "" }, 16, 12)).toBe("view all 16 photos");
+  });
+});
+
+describe("slideAfterDrag", () => {
+  const width = 900;
+  const count = 5;
+
+  it("returns to the same slide after a short drag", () => {
+    expect(slideAfterDrag(1, -60, width, count)).toBe(1);
+    expect(slideAfterDrag(1, 60, width, count)).toBe(1);
+  });
+
+  it("moves to the next slide when dragged to the left", () => {
+    expect(slideAfterDrag(1, -200, width, count)).toBe(2);
+  });
+
+  it("moves to the previous slide when dragged to the right", () => {
+    expect(slideAfterDrag(1, 200, width, count)).toBe(0);
+  });
+
+  it("moves one slide at most", () => {
+    expect(slideAfterDrag(1, -2000, width, count)).toBe(2);
+  });
+
+  it("stays within the first and the last slide", () => {
+    expect(slideAfterDrag(0, 400, width, count)).toBe(0);
+    expect(slideAfterDrag(4, -400, width, count)).toBe(4);
   });
 });

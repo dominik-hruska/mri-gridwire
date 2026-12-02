@@ -1,7 +1,10 @@
 import type { CarCardLabels, CarPhoto } from "../types/car";
+import { clamp } from "./motion";
 
 /** Slides on a car card, including the "more photos" slide. */
 export const CARD_MAX_SLIDES = 5;
+/** Part of the slide width a drag must cover to move to the neighbouring slide. */
+const DRAG_STEP = 0.15;
 
 export interface CardGallery {
   /** Photo slides in display order. */
@@ -17,6 +20,15 @@ export function cardGallery(photos: CarPhoto[], maxSlides = CARD_MAX_SLIDES): Ca
 
   const shown = photos.slice(0, maxSlides - 1);
   return { photos: shown, more: { photo: blurred, remaining: photos.length - shown.length } };
+}
+
+/**
+ * Slide to settle on after the photos were dragged by `dx` px (negative =
+ * to the left, towards the next slide). Moves one slide at most.
+ */
+export function slideAfterDrag(from: number, dx: number, width: number, count: number): number {
+  const step = Math.abs(dx) < width * DRAG_STEP ? 0 : -Math.sign(dx);
+  return clamp(from + step, 0, count - 1);
 }
 
 /** Text of the "more photos" slide. */
