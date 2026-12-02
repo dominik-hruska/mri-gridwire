@@ -24,7 +24,8 @@ import Navbar from "~/components/Navbar.vue";
 import type { NavLinkBlok } from "~/types/storyblok";
 import type { SiteLink } from "~/types/site";
 
-await useSettingsFetch();
+const { data: settingsData } = await useSettingsFetch();
+useStoryblokLive(settingsData);
 const settings = useSettings();
 
 const toLinks = (links: NavLinkBlok[] = []): SiteLink[] =>

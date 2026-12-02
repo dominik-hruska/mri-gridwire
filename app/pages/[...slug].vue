@@ -17,6 +17,7 @@ const slug = (Array.isArray(parts) ? parts.join("/") : String(parts ?? "")) || "
 const settings = useSettings();
 const { data, error } = await useStory(slug);
 const story = computed(() => data.value?.story);
+useStoryblokLive(data);
 
 if (error.value && error.value.statusCode !== 404) {
   throw createError({
