@@ -1,37 +1,37 @@
 <template>
   <div class="footer">
     <div class="pb-160">
-      <AnimatedBanner />
+      <AnimatedBanner :text="marqueeText" />
     </div>
 
     <div class="container">
       <div class="contact-wrapper">
         <div class="contact">
-          <div class="wrapper-link mb-16">
-            <h4 class="title-link">Phone</h4>
-            <a href="tel:+420630777777" class="link">+420 630 777 777</a>
+          <div v-if="phone" class="wrapper-link mb-16">
+            <h4 class="title-link">{{ phoneLabel }}</h4>
+            <a :href="phoneHref" class="link">{{ phone }}</a>
           </div>
 
-          <div class="wrapper-link mb-16">
-            <h4 class="title-link">E-mail</h4>
-            <a href="mailto:gridwire@gridwire.com" class="link text-uppercase">
-              gridwire@gridwire.com
-            </a>
+          <div v-if="email" class="wrapper-link mb-16">
+            <h4 class="title-link">{{ emailLabel }}</h4>
+            <a :href="`mailto:${email}`" class="link text-uppercase">{{ email }}</a>
           </div>
 
-          <p class="mb-24">Got a question? Contact us.</p>
+          <p class="mb-24">{{ contactNote }}</p>
         </div>
 
         <div class="nav">
           <nav class="text-uppercase">
             <ul>
-              <li><NuxtLink to="/motors">MRI Motors</NuxtLink></li>
+              <li v-for="link in links" :key="link.to">
+                <NuxtLink :to="link.to">{{ link.label }}</NuxtLink>
+              </li>
             </ul>
           </nav>
         </div>
       </div>
 
-      <h2 class="title" aria-label="Gridwire">
+      <h2 class="title" :aria-label="brand">
         <span
           v-for="(char, index) in titleLetters"
           :key="index"
@@ -45,19 +45,34 @@
     <hr />
 
     <div class="container footer-bottom">
-      <span class="text-uppercase">&copy; {{ currentYear }} Gridwire</span>
+      <span class="text-uppercase">&copy; {{ currentYear }} {{ brand }}</span>
       <button class="scroll-top" type="button" @click="scrollToTop">
-        back to top
+        {{ backToTop }}
       </button>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
+import { computed } from "vue";
 import AnimatedBanner from "./AnimatedBanner.vue";
+import type { SiteLink } from "~/types/site";
+
+const props = defineProps<{
+  brand: string;
+  marqueeText: string;
+  phoneLabel: string;
+  phone: string;
+  emailLabel: string;
+  email: string;
+  contactNote: string;
+  links: SiteLink[];
+  backToTop: string;
+}>();
 
 const currentYear = new Date().getFullYear();
-const titleLetters = Array.from("GRIDWIRE");
+const titleLetters = computed(() => Array.from(props.brand));
+const phoneHref = computed(() => `tel:${props.phone.replace(/[^\d+]/g, "")}`);
 
 const scrollToTop = () => {
   if (typeof window === "undefined") {

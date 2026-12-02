@@ -3,17 +3,17 @@
     <nav class="container">
       <div class="item-border">
         <NuxtLink to="/">
-          <h4>
-            GRIDWIRE
+          <h4 class="text-uppercase">
+            {{ brand }}
             <span class="trademark">®</span>
           </h4>
         </NuxtLink>
       </div>
 
       <ul>
-        <li>
+        <li v-for="link in links" :key="link.to">
           <span class="circle--outline" />
-          <NuxtLink to="/motors"><h4>MRI Motors</h4></NuxtLink>
+          <NuxtLink :to="link.to"><h4>{{ link.label }}</h4></NuxtLink>
         </li>
       </ul>
 
@@ -31,8 +31,13 @@
 
     <transition name="fade">
       <div v-if="isMobileOpen" class="mobile-nav">
-        <NuxtLink to="/motors" class="mobile-link" @click="closeMobile">
-          MRI Motors
+        <NuxtLink
+          v-for="link in links"
+          :key="link.to"
+          :to="link.to"
+          class="mobile-link"
+          @click="closeMobile">
+          {{ link.label }}
         </NuxtLink>
       </div>
     </transition>
@@ -41,6 +46,9 @@
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
+import type { SiteLink } from "~/types/site";
+
+defineProps<{ brand: string; links: SiteLink[] }>();
 
 const isHidden = ref(false);
 const isMobileOpen = ref(false);

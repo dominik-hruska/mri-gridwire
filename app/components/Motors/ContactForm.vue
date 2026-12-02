@@ -1,7 +1,6 @@
 <template>
   <section id="contact-form" class="contact-form container">
-    <h3 class="text-uppercase mb-24">Contact seller</h3>
-
+    <h3 class="text-uppercase mb-24">{{ labels.title }}</h3>
     <form name="contact" method="POST" :action="endpoint" @submit="onSubmit">
       <input
         type="text"
@@ -14,7 +13,7 @@
       <input type="hidden" name="listingName" :value="listingName" />
       <input type="hidden" name="listingSlug" :value="listingSlug" />
       <div class="field">
-        <label class="text-uppercase" for="name">Name</label>
+        <label class="text-uppercase" for="name">{{ labels.name }}</label>
         <input
           id="name"
           v-model.trim="form.name"
@@ -23,9 +22,8 @@
           autocomplete="name"
           required />
       </div>
-
       <div class="field">
-        <label class="text-uppercase" for="email">E-mail</label>
+        <label class="text-uppercase" for="email">{{ labels.email }}</label>
         <input
           id="email"
           v-model.trim="form.email"
@@ -34,9 +32,8 @@
           autocomplete="email"
           required />
       </div>
-
       <div class="field">
-        <label class="text-uppercase" for="message">Message</label>
+        <label class="text-uppercase" for="message">{{ labels.message }}</label>
         <textarea
           id="message"
           v-model.trim="form.message"
@@ -44,12 +41,10 @@
           rows="5"
           required />
       </div>
-
       <Button black type="submit" :disabled="status === 'loading'">
-        {{ status === "loading" ? "sending…" : "send message" }}
+        {{ status === "loading" ? labels.sending : labels.submit }}
       </Button>
-
-      <p v-if="status === 'success'" class="msg-success">Sent.</p>
+      <p v-if="status === 'success'" class="msg-success">{{ labels.success }}</p>
       <p v-else-if="status === 'error'" class="msg-error">{{ errorMsg }}</p>
     </form>
   </section>
@@ -58,10 +53,12 @@
 <script lang="ts" setup>
 import { computed, reactive, ref } from "vue";
 import Button from "~/components/Button.vue";
+import type { ContactFormLabels } from "~/types/car";
 
 const props = defineProps<{
   listingName: string;
   listingSlug: string;
+  labels: ContactFormLabels;
 }>();
 
 type Status = "idle" | "loading" | "success" | "error";
@@ -76,7 +73,7 @@ const status = ref<Status>("idle");
 const errorMsg = ref<string>("");
 
 const defaultMessage = () =>
-  `Hi, I'm interested in ${props.listingName}. Is it still available?`;
+  props.labels.defaultMessage.replace("{car}", props.listingName);
 
 const form = reactive({
   name: "",
@@ -133,8 +130,7 @@ const onSubmit = async (event: Event) => {
     form.botField = "";
   } catch (e: any) {
     status.value = "error";
-    errorMsg.value =
-      e?.message || "Something went wrong. Please try again.";
+    errorMsg.value = e?.message || props.labels.error;
   }
 };
 </script>

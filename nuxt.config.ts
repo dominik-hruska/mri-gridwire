@@ -5,6 +5,10 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
   runtimeConfig: {
+    // Server-only Storyblok preview token, set at runtime through
+    // NUXT_STORYBLOK_PREVIEW_TOKEN. Keep the default empty so the token never
+    // ends up in the build output (Netlify secret scanning fails the build).
+    storyblokPreviewToken: "",
     public: {
       contactFormEndpoint: process.env.NUXT_PUBLIC_CONTACT_FORM_ENDPOINT ?? "",
       contactFormToken: process.env.NUXT_PUBLIC_CONTACT_FORM_TOKEN ?? "",
@@ -16,19 +20,14 @@ export default defineNuxtConfig({
     host: "0.0.0.0",
   },
 
-  modules: ["@nuxt/fonts"],
+  modules: ["@nuxt/fonts", "@storyblok/nuxt"],
 
-  hooks: {
-    // Car photos are imported via import.meta.glob, so Nuxt would add a
-    // prefetch hint for every photo of every car on every page. Drop them;
-    // photos are loaded only when actually shown.
-    "build:manifest": (manifest) => {
-      for (const chunk of Object.values(manifest)) {
-        chunk.assets = chunk.assets?.filter(
-          (asset) => !/\.(jpe?g|png|webp|avif)$/i.test(asset)
-        );
-      }
-    },
+  storyblok: {
+    // Content is fetched by server/api/storyblok/*. The module only provides
+    // StoryblokComponent, v-editable and the Visual Editor bridge;
+    // enableServerClient keeps the public runtime config token-free.
+    enableServerClient: true,
+    componentsDir: "~/storyblok",
   },
 
   css: ["@/assets/scss/main.scss"],

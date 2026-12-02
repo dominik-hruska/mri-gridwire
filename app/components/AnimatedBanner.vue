@@ -23,11 +23,14 @@
 </template>
 
 <script lang="ts" setup>
-const baseSegment = "• WORLD OF MOTORSPORT";
+import { computed } from "vue";
+
+const props = defineProps<{ text: string }>();
+
 const repeatCount = 20;
-const marqueeText = Array.from({ length: repeatCount })
-  .fill(baseSegment)
-  .join(" ");
+const marqueeText = computed(() =>
+  Array.from({ length: repeatCount }, () => `• ${props.text}`).join(" ")
+);
 
 const strips = [
   { side: "back", reverse: true },
