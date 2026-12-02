@@ -1,0 +1,19 @@
+import { computed } from "vue";
+import type { CarListing } from "~/types/car";
+import type { CarContent, SbStory } from "~/types/storyblok";
+
+/** All cars, newest first, mapped for the presentational components. */
+export async function useCars() {
+  const { query } = useStoryblokEditor();
+  const settings = useSettings();
+  const { data } = await useFetch<{ cars: SbStory<CarContent>[] }>(
+    "/api/storyblok/cars",
+    { key: "storyblok-cars", query }
+  );
+
+  return computed<CarListing[]>(() => {
+    const labels = settings.value;
+    if (!labels) return [];
+    return (data.value?.cars ?? []).map((car) => toCarListing(car, labels));
+  });
+}

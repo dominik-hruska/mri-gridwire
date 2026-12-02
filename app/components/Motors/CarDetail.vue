@@ -1,38 +1,36 @@
 <template>
-  <div v-if="listing" class="pb-120">
-    <div v-if="gridGalleryTiles.length" class="grid-gallery">
+  <div class="pb-120">
+    <div v-if="gridTiles.length" class="grid-gallery">
       <div
-        v-for="(tile, index) in gridGalleryTiles"
-        :key="tile.lightboxIndex"
+        v-for="(tile, index) in gridTiles"
+        :key="tile.photoIndex"
         class="grid-gallery__tile"
         :class="{
           'grid-gallery__tile--hero': index === 0,
-          'grid-gallery__tile--cta': index === gridGalleryTiles.length - 1,
+          'grid-gallery__tile--cta': index === gridTiles.length - 1,
         }"
-        :aria-label="tileAriaLabel(tile, index)"
+        :aria-label="tileAriaLabel(tile.photoIndex, index)"
         role="button"
         tabindex="0"
-        @click="openLightbox(tile.lightboxIndex)"
-        @keyup.enter="openLightbox(tile.lightboxIndex)"
-        @keyup.space.prevent="openLightbox(tile.lightboxIndex)">
+        @click="openLightbox(tile.photoIndex)"
+        @keyup.enter="openLightbox(tile.photoIndex)"
+        @keyup.space.prevent="openLightbox(tile.photoIndex)">
         <img :src="tile.src" :alt="tile.alt" loading="lazy" />
         <div
-          v-if="index === gridGalleryTiles.length - 1"
+          v-if="index === gridTiles.length - 1"
           class="grid-gallery__cta grid-gallery__cta--desktop">
           <Button outline>{{ viewAllLabel }}</Button>
         </div>
-        <div
-          v-if="index === 0"
-          class="grid-gallery__cta grid-gallery__cta--mobile">
+        <div v-if="index === 0" class="grid-gallery__cta grid-gallery__cta--mobile">
           <Button outline>{{ viewAllLabel }}</Button>
         </div>
       </div>
     </div>
 
     <p class="breadcrumbs container">
-      <NuxtLink to="/">gridwire</NuxtLink>
+      <NuxtLink to="/">{{ labels.brand }}</NuxtLink>
       <span class="separator">></span>
-      <NuxtLink to="/motors">motors</NuxtLink>
+      <NuxtLink to="/motors">{{ labels.motors }}</NuxtLink>
       <span class="separator">></span>
       <span>{{ listing.name }}</span>
     </p>
@@ -53,24 +51,24 @@
             <p class="color-dark-grey">{{ listing.location }}</p>
           </div>
 
-          <div v-if="summaryStats.length" class="listing-stats mb-32">
-            <div v-for="stat in summaryStats" :key="stat.label">
+          <div v-if="listing.summaryStats.length" class="listing-stats mb-32">
+            <div v-for="stat in listing.summaryStats" :key="stat.label">
               <h5 class="mb-8 text-uppercase">{{ stat.value }}</h5>
               <p class="mb-0 color-dark-grey">{{ stat.label }}</p>
             </div>
           </div>
 
           <div class="mb-32">
-            <h5 class="text-uppercase">About this car</h5>
+            <h5 class="text-uppercase">{{ labels.about }}</h5>
             <p class="color-dark-grey">{{ listing.about }}</p>
           </div>
 
-          <div v-if="detailStats.length" class="car-details">
-            <h5 class="text-uppercase">Car details</h5>
+          <div v-if="listing.details.length" class="car-details">
+            <h5 class="text-uppercase">{{ labels.details }}</h5>
 
             <div
-              v-for="detail in visibleDetails"
-              :key="detail.label"
+              v-for="(detail, index) in visibleDetails"
+              :key="`${detail.label}-${index}`"
               class="desc">
               <p>{{ detail.label }}</p>
               <p class="value">{{ detail.value }}</p>
@@ -91,22 +89,22 @@
 
       <div class="sidebar">
         <Button black class="contact-seller-cta" @click="scrollToContactForm">
-          contact seller
+          {{ labels.contactSeller }}
         </Button>
       </div>
     </div>
 
-    <ContactForm :listing-name="listing.name" :listing-slug="listing.slug" />
+    <ContactForm
+      :listing-name="listing.name"
+      :listing-slug="listing.slug"
+      :labels="labels.form" />
 
-    <div class="container mb-48">
-      <h3 class="text-uppercase">You may also like</h3>
-    </div>
-    <CarItems variant="showcase" :cars="relatedCars" />
-  </div>
-
-  <div v-else class="pb-120 container">
-    <p>Vehicle not found.</p>
-    <NuxtLink to="/motors">Back to motors</NuxtLink>
+    <template v-if="related.length">
+      <div class="container mb-48">
+        <h3 class="text-uppercase">{{ labels.related }}</h3>
+      </div>
+      <CarItems variant="showcase" :cars="related" :detail-label="labels.detailButton" />
+    </template>
   </div>
 </template>
 
@@ -115,75 +113,42 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vu
 import type PhotoSwipeLightbox from "photoswipe/lightbox";
 import type { PhotoSwipeEventsMap } from "photoswipe";
 import "photoswipe/dist/photoswipe.css";
-
-import CarItems from "~/components/Motors/CarItems.vue";
 import "~/assets/scss/photoswipe-overrides.scss";
+
 import Button from "~/components/Button.vue";
+import CarItems from "~/components/Motors/CarItems.vue";
 import ContactForm from "~/components/Motors/ContactForm.vue";
-import {
-  carListings,
-  findCarListing,
-  findPhotoIndex,
-  getListingPhotos,
-} from "~/utils/carListings";
+import type { CarDetailLabels, CarListing } from "~/types/car";
 
 type GallerySlide = {
   src: string;
+  thumb: string;
   width: number;
   height: number;
   alt: string;
 };
-
-type GridTile = GallerySlide & { lightboxIndex: number };
 type PswpSlide = PhotoSwipeEventsMap["slideInit"]["slide"];
 
-const DEFAULT_PHOTO_WIDTH = 2048;
-const DEFAULT_PHOTO_HEIGHT = 1365;
 const GRID_TILES = 5;
 const VISIBLE_DETAILS = 4;
-const RELATED_CARS = 3;
+const LIGHTBOX_WIDTH = 2048;
+const THUMB_WIDTH = 200;
 
-const route = useRoute();
-const slug = computed(() => String(route.params.slug ?? ""));
-const listing = computed(() => findCarListing(slug.value) ?? null);
+const props = defineProps<{
+  listing: CarListing;
+  related: CarListing[];
+  labels: CarDetailLabels;
+}>();
 
-if (!listing.value && import.meta.server) {
-  const event = useRequestEvent();
-  if (event) setResponseStatus(event, 404, "Vehicle not found");
-}
-
-const truncate = (text: string, max: number) =>
-  text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
-
-useSeoMeta({
-  title: () => listing.value?.name ?? "Vehicle not found",
-  ogTitle: () => listing.value?.name ?? "Vehicle not found",
-  description: () =>
-    listing.value ? truncate(listing.value.about, 160) : undefined,
-  ogDescription: () =>
-    listing.value ? truncate(listing.value.about, 160) : undefined,
-});
-
-const relatedCars = computed(() =>
-  carListings
-    .filter((car) => car.slug !== slug.value)
-    .slice(0, RELATED_CARS)
-    .map((car) => car.slug)
-);
-
-const summaryStats = computed(() => listing.value?.summaryStats ?? []);
-const detailStats = computed(() => listing.value?.details ?? []);
 const showAllDetails = ref(false);
 const visibleDetails = computed(() =>
   showAllDetails.value
-    ? detailStats.value
-    : detailStats.value.slice(0, VISIBLE_DETAILS)
+    ? props.listing.details
+    : props.listing.details.slice(0, VISIBLE_DETAILS)
 );
-const hasMoreDetails = computed(
-  () => detailStats.value.length > VISIBLE_DETAILS
-);
+const hasMoreDetails = computed(() => props.listing.details.length > VISIBLE_DETAILS);
 const detailToggleLabel = computed(() =>
-  showAllDetails.value ? "Hide details" : "View more details"
+  showAllDetails.value ? props.labels.lessDetails : props.labels.moreDetails
 );
 
 const toggleDetails = () => {
@@ -196,54 +161,39 @@ const scrollToContactForm = () => {
     ?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
-const photos = computed(() =>
-  listing.value ? getListingPhotos(listing.value) : []
+const gallerySlides = computed<GallerySlide[]>(() =>
+  props.listing.photos.map((photo) => {
+    const width = Math.min(photo.width, LIGHTBOX_WIDTH);
+    return {
+      src: photoUrl(photo, LIGHTBOX_WIDTH),
+      thumb: photoUrl(photo, THUMB_WIDTH),
+      width,
+      height: Math.round((photo.height * width) / photo.width),
+      alt: photo.alt,
+    };
+  })
 );
 
-const gallerySlides = computed<GallerySlide[]>(() => {
-  const current = listing.value;
-  if (!current) return [];
-
-  const width = current.gallery.width ?? DEFAULT_PHOTO_WIDTH;
-  const height = current.gallery.height ?? DEFAULT_PHOTO_HEIGHT;
-
-  return photos.value.map((photo, index) => ({
-    src: photo.url,
-    width,
-    height,
-    alt: `${current.name} photo ${index + 1}`,
-  }));
-});
-
-const gridGalleryTiles = computed<GridTile[]>(() => {
-  const current = listing.value;
-  const slides = gallerySlides.value;
-  if (!current || !slides.length) return [];
-
-  const gridIndexes = (current.gallery.grid ?? [])
-    .map((file) => findPhotoIndex(current, photos.value, file))
-    .filter(
-      (index, position, all) => index !== -1 && all.indexOf(index) === position
-    );
-
-  const indexes = gridIndexes.length
-    ? gridIndexes
-    : slides.slice(0, GRID_TILES).map((_, index) => index);
-
-  return indexes.map((index) => ({ ...slides[index]!, lightboxIndex: index }));
-});
+// The first photos form the grid; tile i opens the lightbox at photo i.
+const gridTiles = computed(() =>
+  props.listing.photos.slice(0, GRID_TILES).map((photo, index) => ({
+    photoIndex: index,
+    src: photoUrl(photo, index === 0 ? 1600 : 800),
+    alt: photo.alt,
+  }))
+);
 
 const totalPhotos = computed(() => gallerySlides.value.length);
 const viewAllLabel = computed(() =>
-  totalPhotos.value > 0 ? `view all ${totalPhotos.value} photos` : "View photos"
+  props.labels.viewPhotos.replace("{count}", String(totalPhotos.value))
 );
 
 const lightbox = shallowRef<PhotoSwipeLightbox | null>(null);
 let isUnmounted = false;
 
 /**
- * Slides start with the listing's default photo size. Once the photo is
- * loaded, switch to its real size so e.g. portrait photos are not stretched.
+ * Slides start with the size from the asset URL. Once the photo is loaded,
+ * switch to its real size so e.g. portrait photos are not stretched.
  */
 const fitSlideToPhoto = (slide: PswpSlide, relayout: boolean) => {
   const img = slide.content.element;
@@ -260,10 +210,7 @@ const fitSlideToPhoto = (slide: PswpSlide, relayout: boolean) => {
   if (relayout) slide.resize();
 };
 
-const registerThumbStrip = (
-  instance: PhotoSwipeLightbox,
-  slides: GallerySlide[]
-) => {
+const registerThumbStrip = (instance: PhotoSwipeLightbox, slides: GallerySlide[]) => {
   instance.on("uiRegister", () => {
     const pswp = instance.pswp;
     if (!pswp?.ui) return;
@@ -281,12 +228,9 @@ const registerThumbStrip = (
           const button = document.createElement("button");
           button.type = "button";
           button.className = "pswp__thumb";
-          button.setAttribute(
-            "aria-label",
-            `Go to photo ${slideIndex + 1} of ${slides.length}`
-          );
+          button.setAttribute("aria-label", `Go to photo ${slideIndex + 1} of ${slides.length}`);
           const thumbImage = document.createElement("img");
-          thumbImage.src = slide.src;
+          thumbImage.src = slide.thumb;
           thumbImage.alt = slide.alt;
           thumbImage.loading = "lazy";
           button.appendChild(thumbImage);
@@ -298,10 +242,7 @@ const registerThumbStrip = (
 
         const highlightActive = () => {
           buttons.forEach((btn, btnIndex) => {
-            btn.classList.toggle(
-              "is-active",
-              btnIndex === pswpInstance.currIndex
-            );
+            btn.classList.toggle("is-active", btnIndex === pswpInstance.currIndex);
           });
 
           buttons[pswpInstance.currIndex]?.scrollIntoView({
@@ -350,16 +291,16 @@ const createLightbox = async () => {
 
 onMounted(createLightbox);
 
-// Rebuild the gallery only when a different car is shown.
-watch(slug, createLightbox);
+// Rebuild the gallery when the photos change (another car, live editing).
+watch(gallerySlides, createLightbox);
 
 const openLightbox = (startIndex = 0) => {
   lightbox.value?.loadAndOpen(startIndex);
 };
 
-const tileAriaLabel = (tile: GridTile, index: number) => {
-  const base = `Open photo ${tile.lightboxIndex + 1} of ${totalPhotos.value}`;
-  const isCta = index === gridGalleryTiles.value.length - 1;
+const tileAriaLabel = (photoIndex: number, tileIndex: number) => {
+  const base = `Open photo ${photoIndex + 1} of ${totalPhotos.value}`;
+  const isCta = tileIndex === gridTiles.value.length - 1;
   return isCta ? `${viewAllLabel.value} (${base.toLowerCase()})` : base;
 };
 

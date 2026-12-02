@@ -2,7 +2,7 @@
   <section class="hero">
     <div class="hero-stage">
       <div class="container hero-content">
-        <h1 class="hero-title" aria-label="GRIDWIRE">
+        <h1 class="hero-title" :aria-label="title">
           <span
             v-for="(char, index) in titleChars"
             :key="index"
@@ -13,15 +13,12 @@
           </span>
         </h1>
 
-        <div class="hero-layer" style="--travel-ratio: 0.1">
-          <h4 class="hero-subtitle text-uppercase">Platform</h4>
+        <div v-if="subtitle" class="hero-layer" style="--travel-ratio: 0.1">
+          <h4 class="hero-subtitle text-uppercase">{{ subtitle }}</h4>
         </div>
 
-        <div class="hero-layer" style="--travel-ratio: 0.15">
-          <p class="hero-note">
-            Under Construction! Please bear with us, while we are building the
-            ultimate driving and motorsport portal.
-          </p>
+        <div v-if="note" class="hero-layer" style="--travel-ratio: 0.15">
+          <p class="hero-note">{{ note }}</p>
         </div>
       </div>
 
@@ -31,12 +28,16 @@
 </template>
 
 <script lang="ts" setup>
+import { computed } from "vue";
+
 // All motion is pure CSS: the intro starts as soon as the page is painted
 // (no waiting for JS or fonts) and the scroll effect uses CSS scroll-driven
 // animations, which browsers run off the main thread. iOS Safari stutters
 // with JS-driven scroll effects.
 
-const titleChars = Array.from("GRIDWIRE");
+const props = defineProps<{ title: string; subtitle?: string; note?: string }>();
+
+const titleChars = computed(() => Array.from(props.title));
 
 // Intro: letters appear from the middle outwards.
 const INTRO_STAGGER = 0.07;
@@ -44,7 +45,7 @@ const INTRO_STAGGER = 0.07;
 const LETTER_SPEEDS = [1, 0.55, 1.35, 0.8, 1.15, 0.5, 0.95, 1.25];
 
 const letterStyle = (index: number) => ({
-  "--intro-delay": `${(Math.abs(index - (titleChars.length - 1) / 2) * INTRO_STAGGER).toFixed(2)}s`,
+  "--intro-delay": `${(Math.abs(index - (titleChars.value.length - 1) / 2) * INTRO_STAGGER).toFixed(2)}s`,
   "--speed": LETTER_SPEEDS[index % LETTER_SPEEDS.length],
 });
 </script>

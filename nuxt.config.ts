@@ -20,7 +20,15 @@ export default defineNuxtConfig({
     host: "0.0.0.0",
   },
 
-  modules: ["@nuxt/fonts"],
+  modules: ["@nuxt/fonts", "@storyblok/nuxt"],
+
+  storyblok: {
+    // Content is fetched by server/api/storyblok/*. The module only provides
+    // StoryblokComponent, v-editable and the Visual Editor bridge;
+    // enableServerClient keeps the public runtime config token-free.
+    enableServerClient: true,
+    componentsDir: "~/storyblok",
+  },
 
   hooks: {
     // Car photos are imported via import.meta.glob, so Nuxt would add a
