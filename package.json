@@ -3,13 +3,13 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "build": "nuxt build",
-    "dev": "nuxt dev",
-    "dev:https": "nuxt dev --https",
-    "generate": "nuxt generate",
-    "preview": "nuxt preview",
-    "postinstall": "nuxt prepare",
-    "test": "vitest run"
+    "build": "node scripts/normalize-cwd.mjs nuxt build",
+    "dev": "node scripts/normalize-cwd.mjs nuxt dev",
+    "dev:https": "node scripts/normalize-cwd.mjs nuxt dev --https",
+    "generate": "node scripts/normalize-cwd.mjs nuxt generate",
+    "preview": "node scripts/normalize-cwd.mjs nuxt preview",
+    "postinstall": "node scripts/normalize-cwd.mjs nuxt prepare",
+    "test": "node scripts/normalize-cwd.mjs vitest run"
   },
   "dependencies": {
     "@nuxt/fonts": "^0.11.4",
