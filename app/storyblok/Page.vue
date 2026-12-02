@@ -1,12 +1,15 @@
 <template>
   <div v-editable="blok" class="stack" :class="{ 'page-offset': !startsWithHero }">
-    <StoryblokComponent v-for="item in blok.body" :key="item._uid" :blok="item" />
+    <StoryblokComponent
+      v-for="item in blok.body"
+      :key="item._uid"
+      :blok="item as RenderableBlok" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed } from "vue";
-import type { PageContent, SbStory } from "~/types/storyblok";
+import type { PageContent, RenderableBlok, SbStory } from "~/types/storyblok";
 
 const props = defineProps<{ blok: PageContent; story?: SbStory }>();
 

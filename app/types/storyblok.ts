@@ -7,6 +7,14 @@ export interface SbBlok {
   _editable?: string;
 }
 
+/**
+ * A blok as <StoryblokComponent :blok> takes it: the component's own type has
+ * an index signature, which the interfaces here deliberately lack (a mistyped
+ * field name should stay a type error).
+ */
+export type RenderableBlok = SbBlok &
+  Record<string, string | number | object | boolean | undefined>;
+
 export interface SbAsset {
   id: number | null;
   filename: string;

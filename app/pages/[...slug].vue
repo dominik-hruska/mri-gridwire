@@ -1,9 +1,10 @@
 <template>
-  <StoryblokComponent v-if="story" :blok="story.content" :story="story" />
+  <StoryblokComponent v-if="story" :blok="story.content as RenderableBlok" :story="story" />
 </template>
 
 <script lang="ts" setup>
 import { computed } from "vue";
+import type { RenderableBlok } from "~/types/storyblok";
 
 definePageMeta({ key: (route) => route.path });
 
