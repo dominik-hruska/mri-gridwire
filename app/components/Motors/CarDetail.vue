@@ -13,8 +13,9 @@
         role="button"
         tabindex="0"
         @click="openLightbox(tile.photoIndex)"
+        @keydown.space.prevent
         @keyup.enter="openLightbox(tile.photoIndex)"
-        @keyup.space.prevent="openLightbox(tile.photoIndex)">
+        @keyup.space="openLightbox(tile.photoIndex)">
         <img :src="tile.src" :alt="tile.alt" loading="lazy" />
         <div
           v-if="index === gridTiles.length - 1"
