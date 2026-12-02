@@ -14,6 +14,7 @@ const route = useRoute();
 const parts = route.params.slug;
 const slug = (Array.isArray(parts) ? parts.join("/") : String(parts ?? "")) || "home";
 
+const settings = useSettings();
 const { data, error } = await useStory(slug);
 const story = computed(() => data.value?.story);
 
@@ -21,6 +22,13 @@ if (error.value && error.value.statusCode !== 404) {
   throw createError({
     statusCode: error.value.statusCode ?? 500,
     statusMessage: error.value.statusMessage,
+    fatal: true,
+  });
+}
+if (!settings.value) {
+  throw createError({
+    statusCode: 502,
+    statusMessage: "Storyblok settings are not available",
     fatal: true,
   });
 }

@@ -44,11 +44,11 @@
               <h3 class="mb-0">{{ listing.price }}</h3>
             </div>
 
-            <p class="text-uppercase color-dark-grey mb-32">
+            <p v-if="listing.subtitle" class="text-uppercase color-dark-grey mb-32">
               {{ listing.subtitle }}
             </p>
 
-            <p class="color-dark-grey">{{ listing.location }}</p>
+            <p v-if="listing.location" class="color-dark-grey">{{ listing.location }}</p>
           </div>
 
           <div v-if="listing.summaryStats.length" class="listing-stats mb-32">
@@ -58,7 +58,7 @@
             </div>
           </div>
 
-          <div class="mb-32">
+          <div v-if="listing.about" class="mb-32">
             <h5 class="text-uppercase">{{ labels.about }}</h5>
             <p class="color-dark-grey">{{ listing.about }}</p>
           </div>

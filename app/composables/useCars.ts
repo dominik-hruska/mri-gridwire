@@ -6,10 +6,17 @@ import type { CarContent, SbStory } from "~/types/storyblok";
 export async function useCars() {
   const { query } = useStoryblokEditor();
   const settings = useSettings();
-  const { data } = await useFetch<{ cars: SbStory<CarContent>[] }>(
+  const { data, error } = await useFetch<{ cars: SbStory<CarContent>[] }>(
     "/api/storyblok/cars",
     { key: "storyblok-cars", query }
   );
+  if (error.value) {
+    throw createError({
+      statusCode: error.value.statusCode ?? 502,
+      statusMessage: error.value.statusMessage ?? "Storyblok request failed",
+      fatal: true,
+    });
+  }
 
   return computed<CarListing[]>(() => {
     const labels = settings.value;

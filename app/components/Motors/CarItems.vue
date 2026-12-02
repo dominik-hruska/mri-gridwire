@@ -11,7 +11,7 @@
 
           <div class="p-24">
             <h4 class="mb-4 text-uppercase">{{ card.name }}</h4>
-            <p class="mb-16 text-uppercase color-dark-grey">
+            <p v-if="card.subtitle" class="mb-16 text-uppercase color-dark-grey">
               {{ card.subtitle }}
             </p>
 
