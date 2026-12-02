@@ -20,6 +20,18 @@ export default defineNuxtConfig({
     host: "0.0.0.0",
   },
 
+  app: {
+    head: {
+      link: [
+        // The .ico is for browsers that only look for /favicon.ico; "sizes"
+        // makes the others prefer the SVG.
+        { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      ],
+    },
+  },
+
   modules: ["@nuxt/fonts", "@storyblok/nuxt"],
 
   storyblok: {
