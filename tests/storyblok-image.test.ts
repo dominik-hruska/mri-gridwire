@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { assetDimensions, photoUrl, toCarPhoto } from "../app/utils/storyblokImage";
+import {
+  assetDimensions,
+  photoSrcset,
+  photoUrl,
+  toCarPhoto,
+} from "../app/utils/storyblokImage";
 
 const url = "https://a.storyblok.com/f/268157/2048x1365/abc123/dsc_5308.jpg";
 
@@ -24,6 +29,30 @@ describe("photoUrl", () => {
 
   it("keeps non-Storyblok URLs", () => {
     expect(photoUrl({ url: "/photo.jpg", width: 100 }, 800)).toBe("/photo.jpg");
+  });
+
+  it("blurs through the image service", () => {
+    expect(photoUrl({ url, width: 2048 }, 320, { blur: 12 })).toBe(
+      `${url}/m/320x0/filters:blur(12):quality(80)`
+    );
+  });
+});
+
+describe("photoSrcset", () => {
+  it("lists the widths with descriptors", () => {
+    expect(photoSrcset({ url, width: 2048 }, [480, 800])).toBe(
+      `${url}/m/480x0/filters:quality(80) 480w, ${url}/m/800x0/filters:quality(80) 800w`
+    );
+  });
+
+  it("caps the widths at the photo size without duplicates", () => {
+    expect(photoSrcset({ url, width: 1000 }, [480, 1200, 1600])).toBe(
+      `${url}/m/480x0/filters:quality(80) 480w, ${url}/m/1000x0/filters:quality(80) 1000w`
+    );
+  });
+
+  it("is empty for non-Storyblok URLs", () => {
+    expect(photoSrcset({ url: "/photo.jpg", width: 100 }, [480])).toBe("");
   });
 });
 

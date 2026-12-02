@@ -11,9 +11,21 @@ export function assetDimensions(url: string): { width: number; height: number } 
 }
 
 /** Photo resized by the Storyblok Image Service (never upscaled). */
-export function photoUrl(photo: Pick<CarPhoto, "url" | "width">, width: number): string {
+export function photoUrl(
+  photo: Pick<CarPhoto, "url" | "width">,
+  width: number,
+  options: { blur?: number } = {}
+): string {
   if (!STORYBLOK_ASSET.test(photo.url)) return photo.url;
-  return `${photo.url}/m/${Math.min(width, photo.width)}x0/filters:quality(80)`;
+  const blur = options.blur ? `blur(${options.blur}):` : "";
+  return `${photo.url}/m/${Math.min(width, photo.width)}x0/filters:${blur}quality(80)`;
+}
+
+/** `srcset` with the given widths; empty when the photo cannot be resized. */
+export function photoSrcset(photo: Pick<CarPhoto, "url" | "width">, widths: number[]): string {
+  if (!STORYBLOK_ASSET.test(photo.url)) return "";
+  const capped = [...new Set(widths.map((width) => Math.min(width, photo.width)))];
+  return capped.map((width) => `${photoUrl(photo, width)} ${width}w`).join(", ");
 }
 
 export function toCarPhoto(asset: SbAsset | null | undefined, alt: string): CarPhoto | null {
