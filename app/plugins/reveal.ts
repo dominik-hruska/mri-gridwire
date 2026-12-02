@@ -26,9 +26,13 @@ export default defineNuxtPlugin((nuxtApp) => {
     delay ? { "--reveal-delay": `${delay}s` } : undefined;
 
   const reveal: Directive<HTMLElement, number | undefined> = {
+    // The server renders the element already hidden. The client's render has
+    // no "reveal" class (mounted() adds it), so Vue is told the difference is
+    // expected; otherwise every element logs a hydration mismatch in dev.
     getSSRProps: (binding) => ({
       class: "reveal",
       style: delayStyle(binding.value),
+      "data-allow-mismatch": "class",
     }),
     mounted(el, binding) {
       el.classList.add("reveal");
