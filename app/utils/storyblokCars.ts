@@ -1,0 +1,75 @@
+import type { CarDetailLabels, CarListing, StatPair } from "../types/car";
+import type { CarContent, SbStory, SettingsContent } from "../types/storyblok";
+import { toCarPhoto } from "./storyblokImage";
+
+const pair = (label: string, value?: string): StatPair => ({
+  label,
+  value: (value ?? "").trim(),
+});
+const filled = (pairs: StatPair[]) => pairs.filter((item) => item.value);
+
+/** Car story → props of CarItems and CarDetail; labels come from settings. */
+export function toCarListing(story: SbStory<CarContent>, labels: SettingsContent): CarListing {
+  const car = story.content;
+  const photos = (car.photos ?? [])
+    .map((asset, index) => toCarPhoto(asset, `${car.name} photo ${index + 1}`))
+    .filter((photo) => photo !== null);
+
+  return {
+    slug: story.slug,
+    name: car.name,
+    price: car.price,
+    subtitle: car.subtitle ?? "",
+    location: car.location ?? "",
+    about: car.about ?? "",
+    summaryStats: filled([
+      pair(labels.label_year, car.year),
+      pair(labels.label_mileage, car.mileage),
+      pair(labels.label_gearbox, car.gearbox),
+      pair(labels.label_engine, car.displacement),
+    ]),
+    details: filled([
+      pair(labels.label_year, car.year),
+      pair(labels.label_displacement, car.displacement),
+      pair(labels.label_gearbox, car.gearbox),
+      pair(labels.label_fuel, car.fuel),
+      pair(labels.label_drivetrain, car.drivetrain),
+      pair(labels.label_exterior_color, car.exterior_color),
+      pair(labels.label_interior, car.interior),
+      pair(labels.label_owners, car.owners),
+      pair(labels.label_service_history, car.service_history),
+      pair(labels.label_vin, car.vin),
+      pair(labels.label_price_czk, car.price_czk),
+      pair(labels.label_vat, car.vat),
+      ...(car.extra_details ?? []).map((detail) => pair(detail.label, detail.value)),
+    ]),
+    cover: toCarPhoto(car.cover, `${car.name} photo`) ?? photos[0] ?? null,
+    photos,
+  };
+}
+
+export function carDetailLabels(settings: SettingsContent): CarDetailLabels {
+  return {
+    brand: settings.brand_name,
+    motors: settings.label_breadcrumb_motors,
+    about: settings.label_about,
+    details: settings.label_details,
+    moreDetails: settings.label_more_details,
+    lessDetails: settings.label_less_details,
+    contactSeller: settings.label_contact_seller,
+    viewPhotos: settings.label_view_photos,
+    related: settings.label_related,
+    detailButton: settings.label_detail_button,
+    form: {
+      title: settings.form_title,
+      name: settings.form_name,
+      email: settings.form_email,
+      message: settings.form_message,
+      defaultMessage: settings.form_default_message,
+      submit: settings.form_submit,
+      sending: settings.form_sending,
+      success: settings.form_success,
+      error: settings.form_error,
+    },
+  };
+}
