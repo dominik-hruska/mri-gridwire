@@ -75,15 +75,14 @@
               <p class="value">{{ detail.value }}</p>
             </div>
 
-            <span
+            <button
               v-if="hasMoreDetails"
+              type="button"
               class="details-toggle"
-              role="button"
-              tabindex="0"
-              @click="toggleDetails"
-              @keyup.enter="toggleDetails">
+              :aria-expanded="showAllDetails"
+              @click="toggleDetails">
               {{ detailToggleLabel }}
-            </span>
+            </button>
           </div>
         </div>
       </div>
@@ -390,6 +389,10 @@ onBeforeUnmount(() => {
   }
 
   .details-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
     cursor: pointer;
     color: color(black);
     text-decoration: underline;
