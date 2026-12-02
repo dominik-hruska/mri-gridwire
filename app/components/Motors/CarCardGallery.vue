@@ -523,7 +523,8 @@ watch(slideCount, () => nextTick(onScroll));
       display: block;
       height: pxToRem(8);
       border-radius: pxToRem(99);
-      background: color(light-grey);
+      // Darker than the light grey in Figma, which disappears on the light pill.
+      background: color(grey);
       transition: background-color 0.3s ease;
     }
 
