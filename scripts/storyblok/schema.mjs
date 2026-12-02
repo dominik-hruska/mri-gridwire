@@ -58,6 +58,7 @@ const CAR_DETAIL_LABELS = {
   label_less_details: "Hide details",
   label_contact_seller: "Contact seller button",
   label_view_photos: "View photos button ({count} = number of photos)",
+  label_more_photos: "Card: more photos button ({count} = photos not shown on the card)",
   label_related: "Related cars heading",
   label_breadcrumb_motors: "Breadcrumb to the car list",
   label_year: "Label: year",
@@ -171,12 +172,12 @@ export const components = [
       service_history: textarea("Service history"),
       extra_details: bloks("Extra details", ["car-detail"]),
       "tab-photos": tab("Photos", ["cover", "photos"]),
-      cover: field("asset", "Cover photo (empty = first photo)", {
+      cover: field("asset", "Cover photo, shown first (empty = first photo)", {
         filetypes: ["images"],
       }),
       photos: field(
         "multiasset",
-        "Photos (the first 5 are shown on the detail page)",
+        "Photos (the cover and the next 4 are shown on the detail page)",
         { filetypes: ["images"] }
       ),
     },

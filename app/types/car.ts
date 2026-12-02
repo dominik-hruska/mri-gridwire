@@ -41,6 +41,14 @@ export interface ContactFormLabels {
   error: string;
 }
 
+export interface CarCardLabels {
+  detail: string;
+  /** Contains "{count}" = photos not shown on the card. May be empty. */
+  morePhotos: string;
+  /** Contains "{count}" = all photos. Used when `morePhotos` is empty. */
+  viewPhotos: string;
+}
+
 export interface CarDetailLabels {
   brand: string;
   motors: string;
@@ -52,6 +60,6 @@ export interface CarDetailLabels {
   /** Contains "{count}". */
   viewPhotos: string;
   related: string;
-  detailButton: string;
+  card: CarCardLabels;
   form: ContactFormLabels;
 }

@@ -126,6 +126,8 @@ export interface SettingsContent extends SbBlok {
   label_less_details: string;
   label_contact_seller: string;
   label_view_photos: string;
+  /** Added later; empty until it is filled in Storyblok. */
+  label_more_photos?: string;
   label_related: string;
   label_breadcrumb_motors: string;
   label_year: string;

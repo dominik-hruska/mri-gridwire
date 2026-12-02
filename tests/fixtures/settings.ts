@@ -22,6 +22,7 @@ export const settingsFixture: SettingsContent = {
   label_less_details: "Hide details",
   label_contact_seller: "contact seller",
   label_view_photos: "view all {count} photos",
+  label_more_photos: "view {count} more photos",
   label_related: "You may also like",
   label_breadcrumb_motors: "motors",
   label_year: "year",

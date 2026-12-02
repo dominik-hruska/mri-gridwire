@@ -103,7 +103,7 @@
       <div class="container mb-48">
         <h3 class="text-uppercase">{{ labels.related }}</h3>
       </div>
-      <CarItems variant="showcase" :cars="related" :detail-label="labels.detailButton" />
+      <CarItems variant="showcase" :cars="related" :detail-label="labels.card.detail" />
     </template>
   </div>
 </template>

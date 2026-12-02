@@ -1,4 +1,4 @@
-import type { CarDetailLabels, CarListing, StatPair } from "../types/car";
+import type { CarCardLabels, CarDetailLabels, CarListing, StatPair } from "../types/car";
 import type { CarContent, SbAsset, SbStory, SettingsContent } from "../types/storyblok";
 import { toCarPhoto } from "./storyblokImage";
 
@@ -55,6 +55,14 @@ export function toCarListing(story: SbStory<CarContent>, labels: SettingsContent
   };
 }
 
+export function carCardLabels(settings: SettingsContent): CarCardLabels {
+  return {
+    detail: settings.label_detail_button,
+    morePhotos: (settings.label_more_photos ?? "").trim(),
+    viewPhotos: settings.label_view_photos,
+  };
+}
+
 export function carDetailLabels(settings: SettingsContent): CarDetailLabels {
   return {
     brand: settings.brand_name,
@@ -66,7 +74,7 @@ export function carDetailLabels(settings: SettingsContent): CarDetailLabels {
     contactSeller: settings.label_contact_seller,
     viewPhotos: settings.label_view_photos,
     related: settings.label_related,
-    detailButton: settings.label_detail_button,
+    card: carCardLabels(settings),
     form: {
       title: settings.form_title,
       name: settings.form_name,

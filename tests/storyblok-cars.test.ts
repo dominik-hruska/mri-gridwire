@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carDetailLabels, toCarListing } from "../app/utils/storyblokCars";
+import { carCardLabels, carDetailLabels, toCarListing } from "../app/utils/storyblokCars";
 import type { CarContent, SbStory } from "../app/types/storyblok";
 import { settingsFixture } from "./fixtures/settings";
 
@@ -106,8 +106,19 @@ describe("carDetailLabels", () => {
       brand: "Gridwire",
       motors: "motors",
       viewPhotos: "view all {count} photos",
-      detailButton: "Detail",
+      card: {
+        detail: "Detail",
+        morePhotos: "view {count} more photos",
+        viewPhotos: "view all {count} photos",
+      },
     });
     expect(labels.form).toMatchObject({ title: "Contact seller", sending: "sending…" });
+  });
+});
+
+describe("carCardLabels", () => {
+  it("has an empty 'more photos' label when Storyblok has none", () => {
+    const labels = carCardLabels({ ...settingsFixture, label_more_photos: undefined });
+    expect(labels.morePhotos).toBe("");
   });
 });
