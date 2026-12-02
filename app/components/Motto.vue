@@ -1,14 +1,5 @@
 <template>
   <div class="container">
-    <h2 ref="headingRef">
-      <span
-        v-for="(word, index) in words"
-        :key="index"
-        class="word"
-        :class="{ 'is-lit': index < litCount }"
-        >{{ word }}</span
-      >
-    </h2>
     <p v-reveal class="description">
       As said, we are looking to build a portal that will integrate and connect
       all existing motorsport and car happenings and will unite and consolidate
@@ -22,6 +13,15 @@
       informative content as last but not least, that's what we are aiming to
       achieve with Gridwire.
     </p>
+    <h3 ref="headingRef" class="heading">
+      <span
+        v-for="(word, index) in words"
+        :key="index"
+        class="word"
+        :class="{ 'is-lit': index < litCount }"
+        >{{ word }}</span
+      >
+    </h3>
   </div>
 </template>
 
@@ -30,9 +30,8 @@ import { ref } from "vue";
 import { useScrollFrame } from "~/composables/useScrollFrame";
 import { clamp } from "~/utils/motion";
 
-// Non-breaking space keeps the "!" from ending up alone on a line.
 const heading =
-  "Before we finish that, please allow us to entertain you with some nice cars you can purchase meanwhile :) !";
+  "While we work on that, let us entertain you with some nice cars in the mean time";
 // Keep the space after each word so the heading wraps naturally.
 const words = heading
   .split(" ")
@@ -58,7 +57,8 @@ useScrollFrame(() => {
 </script>
 
 <style lang="scss" scoped>
-h2 {
+.heading {
+  margin-top: space(48);
   text-transform: uppercase;
 }
 

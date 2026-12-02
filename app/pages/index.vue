@@ -8,7 +8,7 @@
 
       <div>
         <div class="container mb-48">
-          <h3 v-reveal class="text-uppercase mb-8">Gridwire Motors</h3>
+          <h2 v-reveal class="text-uppercase mb-8">Gridwire Motors</h2>
           <p v-reveal="0.1" class="color-dark-grey">
             Beautiful cars that we'd love to buy and drive ourselves, found,
             listed and verified for you. From the ultimate peacocking garage
