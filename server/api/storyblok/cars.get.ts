@@ -5,7 +5,9 @@ export default defineEventHandler(async (event) => {
       version: resolveVersion(event),
       starts_with: "motors/",
       content_type: "car",
-      sort_by: "first_published_at:desc",
+      // Same order as the Motors folder in Storyblok (editors drag & drop it).
+      // New stories get a lower position, so a new car shows up on top.
+      sort_by: "position:asc",
     });
     return { cars };
   } catch (error) {
