@@ -1,75 +1,84 @@
-# Nuxt Minimal Starter
+# MRI Gridwire
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Website of Gridwire with the MRI Motors car listings. Built with Nuxt 4 (Vue 3,
+TypeScript, SCSS); all content comes from Storyblok. Production runs on Netlify
+at https://mri-gridwire.netlify.app.
 
 ## Setup
 
-Make sure to install dependencies:
+Requires Node.js and Yarn 1 (`packageManager` in `package.json`).
 
 ```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
 yarn install
-
-# bun
-bun install
 ```
 
-## Development Server
+Create `.env` in the project root:
 
-Start the development server on `http://localhost:3000`:
+| Variable | Needed for |
+| --- | --- |
+| `NUXT_STORYBLOK_PREVIEW_TOKEN` | Reading content. Server-side only; the site returns 500 without it. |
+| `NUXT_PUBLIC_CONTACT_FORM_ENDPOINT` | Contact form on the car detail page. |
+| `NUXT_PUBLIC_CONTACT_FORM_TOKEN` | Contact form on the car detail page. |
+| `STORYBLOK_PERSONAL_ACCESS_TOKEN` | Only the scripts that write to Storyblok (see below). |
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `yarn dev` | Dev server on http://localhost:3000. Shows draft content. |
+| `yarn dev:https` | The same over HTTPS, for the Storyblok Visual Editor. |
+| `yarn build` | Production build. |
+| `yarn preview` | Serves the production build locally. |
+| `yarn test` | Unit tests (Vitest) for the helpers in `app/utils` and `server/utils`. |
+| `yarn typecheck` | Type check of the whole project (`vue-tsc`). |
+
+On Windows the commands go through `scripts/normalize-cwd.mjs`, which upper-cases
+the drive letter; with a lowercase one Nuxt and Vitest load modules twice.
+
+## Content (Storyblok)
+
+- `settings` – site-wide texts: navigation, footer, labels of the car pages and
+  of the contact form.
+- `home`, `motors` and other pages – a `page` made of sections (`hero`, `intro`,
+  `cars-section`).
+- `motors/*` – one `car` story per car. The order of the folder is the order on
+  the site. The cover photo comes first in the card gallery and on the detail
+  page.
+
+The browser never talks to Storyblok directly. Pages load content through
+`server/api/storyblok/*`, so the token stays on the server. Production reads
+published content; the dev server and verified Visual Editor requests read
+drafts.
+
+The component schema lives in code, in `scripts/storyblok/schema.mjs`. Field
+keys there are the names the app reads (`app/types/storyblok.ts`).
 
 ```bash
-# npm
-npm run dev
+# What the site reads from Storyblok (published content)
+node --env-file=.env scripts/storyblok/check-content.mjs
 
-# pnpm
-pnpm dev
+# Apply schema.mjs to the space – overwrites the component definitions there
+node --env-file=.env scripts/storyblok/push-schema.mjs
 
-# yarn
-yarn dev
+# Set the Visual Editor preview URLs of the space
+node --env-file=.env scripts/storyblok/configure-space.mjs
 
-# bun
-bun run dev
+# Print a signed Visual Editor query string, to test draft access
+node --env-file=.env scripts/storyblok/sign-preview.mjs
 ```
 
-## Production
+## Where things are
 
-Build the application for production:
+| Path | Contents |
+| --- | --- |
+| `app/storyblok/` | One component per Storyblok component; maps content to the components below. |
+| `app/components/` | Presentational components, independent of Storyblok. |
+| `app/utils/` | Pure helpers (content mapping, image URLs, gallery logic), covered by `tests/`. |
+| `app/assets/scss/` | Design tokens (`_variables.scss`), mixins and global styles. |
+| `server/api/storyblok/` | The API the pages read content from. |
+| `scripts/storyblok/` | One-off scripts for the Storyblok space. |
 
-```bash
-# npm
-npm run build
+## Deployment
 
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+Netlify builds and deploys `master` on every push. `NUXT_STORYBLOK_PREVIEW_TOKEN`
+and the contact form variables must be set in the Netlify environment.
