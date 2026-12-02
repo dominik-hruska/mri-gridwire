@@ -35,7 +35,7 @@ const truncate = (text: string, max: number) =>
 useSeoMeta({
   title: () => props.blok.name,
   ogTitle: () => props.blok.name,
-  description: () => truncate(props.blok.about ?? "", 160),
-  ogDescription: () => truncate(props.blok.about ?? "", 160),
+  description: () => truncate(props.blok.about ?? "", 160) || undefined,
+  ogDescription: () => truncate(props.blok.about ?? "", 160) || undefined,
 });
 </script>

@@ -21,6 +21,7 @@ export function useStoryblokClient(): StoryblokClient {
   client ??= new StoryblokClient({
     accessToken: storyblokPreviewToken,
     region: "eu",
+    timeout: 8, // seconds (storyblok-js-client multiplies by 1000)
     cache: { type: "none", cv: "manual" },
   });
   return client;
