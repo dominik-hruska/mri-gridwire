@@ -57,24 +57,42 @@ describe("toCarListing", () => {
     ]);
   });
 
-  it("uses the cover photo, or the first photo without one", () => {
-    const withCover = toCarListing(
-      story({ cover: photo("cover.jpg"), photos: [photo("a.jpg"), photo("b.jpg")] }),
+  const names = (photos: { url: string }[]) => photos.map((p) => p.url.split("/").pop());
+
+  it("puts the cover first and does not repeat it", () => {
+    const listing = toCarListing(
+      story({
+        cover: photo("b.jpg"),
+        photos: [photo("a.jpg"), photo("b.jpg"), photo("c.jpg")],
+      }),
       settingsFixture
     );
-    expect(withCover.cover?.url).toMatch(/cover\.jpg$/);
-    expect(withCover.photos.map((p) => p.alt)).toEqual([
+    expect(names(listing.photos)).toEqual(["b.jpg", "a.jpg", "c.jpg"]);
+    expect(listing.photos.map((p) => p.alt)).toEqual([
       "Porsche 991.2 Turbo photo 1",
       "Porsche 991.2 Turbo photo 2",
+      "Porsche 991.2 Turbo photo 3",
     ]);
+  });
 
-    const withoutCover = toCarListing(story({ photos: [photo("a.jpg")] }), settingsFixture);
-    expect(withoutCover.cover?.url).toMatch(/a\.jpg$/);
+  it("adds a cover that is not in the gallery", () => {
+    const listing = toCarListing(
+      story({ cover: photo("cover.jpg"), photos: [photo("a.jpg")] }),
+      settingsFixture
+    );
+    expect(names(listing.photos)).toEqual(["cover.jpg", "a.jpg"]);
+  });
+
+  it("keeps the gallery order without a cover", () => {
+    const listing = toCarListing(
+      story({ photos: [photo("a.jpg"), photo("b.jpg")] }),
+      settingsFixture
+    );
+    expect(names(listing.photos)).toEqual(["a.jpg", "b.jpg"]);
   });
 
   it("handles a car without photos and optional texts", () => {
     const listing = toCarListing(story({}), settingsFixture);
-    expect(listing.cover).toBeNull();
     expect(listing.photos).toEqual([]);
     expect(listing.subtitle).toBe("");
     expect(listing.summaryStats).toEqual([]);

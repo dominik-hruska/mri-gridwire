@@ -1,5 +1,5 @@
 import type { CarDetailLabels, CarListing, StatPair } from "../types/car";
-import type { CarContent, SbStory, SettingsContent } from "../types/storyblok";
+import type { CarContent, SbAsset, SbStory, SettingsContent } from "../types/storyblok";
 import { toCarPhoto } from "./storyblokImage";
 
 const pair = (label: string, value?: string): StatPair => ({
@@ -8,10 +8,18 @@ const pair = (label: string, value?: string): StatPair => ({
 });
 const filled = (pairs: StatPair[]) => pairs.filter((item) => item.value);
 
+/** Cover first, then the gallery in its order; the cover is not repeated. */
+function orderedAssets(car: CarContent): SbAsset[] {
+  const gallery = car.photos ?? [];
+  const cover = car.cover;
+  if (!cover?.filename) return gallery;
+  return [cover, ...gallery.filter((asset) => asset.filename !== cover.filename)];
+}
+
 /** Car story → props of CarItems and CarDetail; labels come from settings. */
 export function toCarListing(story: SbStory<CarContent>, labels: SettingsContent): CarListing {
   const car = story.content;
-  const photos = (car.photos ?? [])
+  const photos = orderedAssets(car)
     .map((asset, index) => toCarPhoto(asset, `${car.name} photo ${index + 1}`))
     .filter((photo) => photo !== null);
 
@@ -43,7 +51,6 @@ export function toCarListing(story: SbStory<CarContent>, labels: SettingsContent
       pair(labels.label_vat, car.vat),
       ...(car.extra_details ?? []).map((detail) => pair(detail.label, detail.value)),
     ]),
-    cover: toCarPhoto(car.cover, `${car.name} photo`) ?? photos[0] ?? null,
     photos,
   };
 }

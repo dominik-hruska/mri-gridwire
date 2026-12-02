@@ -60,14 +60,15 @@ const columns = computed(() => (isShowcase.value ? 3 : 2));
 const cards = computed(() =>
   props.cars.map((car) => {
     const stats = car.summaryStats.map((stat) => stat.value);
+    const cover = car.photos[0];
     return {
       slug: car.slug,
       name: car.name,
       subtitle: car.subtitle,
       price: car.price,
       facts: stats.length ? stats : car.details.map((detail) => detail.value),
-      image: car.cover ? photoUrl(car.cover, CARD_IMAGE_WIDTH) : "",
-      alt: car.cover?.alt ?? `${car.name} photo`,
+      image: cover ? photoUrl(cover, CARD_IMAGE_WIDTH) : "",
+      alt: cover?.alt ?? `${car.name} photo`,
     };
   })
 );

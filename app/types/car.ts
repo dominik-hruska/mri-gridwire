@@ -24,8 +24,7 @@ export interface CarListing {
   summaryStats: StatPair[];
   /** "Car details" list on the detail page. */
   details: StatPair[];
-  cover: CarPhoto | null;
-  /** In display order; the first 5 form the detail page grid. */
+  /** Cover first, then the gallery; the first 5 form the detail page grid. */
   photos: CarPhoto[];
 }
 
