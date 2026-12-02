@@ -3,6 +3,7 @@ import {
   assetDimensions,
   photoSrcset,
   photoUrl,
+  shareImageUrl,
   toCarPhoto,
 } from "../app/utils/storyblokImage";
 
@@ -53,6 +54,16 @@ describe("photoSrcset", () => {
 
   it("is empty for non-Storyblok URLs", () => {
     expect(photoSrcset({ url: "/photo.jpg", width: 100 }, [480])).toBe("");
+  });
+});
+
+describe("shareImageUrl", () => {
+  it("crops the photo to the Open Graph size", () => {
+    expect(shareImageUrl({ url })).toBe(`${url}/m/1200x630/filters:quality(80)`);
+  });
+
+  it("keeps non-Storyblok URLs", () => {
+    expect(shareImageUrl({ url: "/photo.jpg" })).toBe("/photo.jpg");
   });
 });
 

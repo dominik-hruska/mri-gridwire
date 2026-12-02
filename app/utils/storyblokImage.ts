@@ -28,6 +28,15 @@ export function photoSrcset(photo: Pick<CarPhoto, "url" | "width">, widths: numb
   return capped.map((width) => `${photoUrl(photo, width)} ${width}w`).join(", ");
 }
 
+/** Size of the picture a shared link shows (Open Graph). */
+export const SHARE_IMAGE = { width: 1200, height: 630 };
+
+/** Photo cropped to the share size by the Storyblok Image Service. */
+export function shareImageUrl(photo: Pick<CarPhoto, "url">): string {
+  if (!STORYBLOK_ASSET.test(photo.url)) return photo.url;
+  return `${photo.url}/m/${SHARE_IMAGE.width}x${SHARE_IMAGE.height}/filters:quality(80)`;
+}
+
 export function toCarPhoto(asset: SbAsset | null | undefined, alt: string): CarPhoto | null {
   if (!asset?.filename) return null;
   const size = assetDimensions(asset.filename) ?? FALLBACK_SIZE;

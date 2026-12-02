@@ -32,10 +32,18 @@ const related = computed(() =>
 const truncate = (text: string, max: number) =>
   text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 
+// The cover is the picture a shared link shows.
+const cover = computed(() => listing.value?.photos[0]);
+
 useSeoMeta({
   title: () => props.blok.name,
   ogTitle: () => props.blok.name,
   description: () => truncate(props.blok.about ?? "", 160) || undefined,
   ogDescription: () => truncate(props.blok.about ?? "", 160) || undefined,
+  ogImage: () => (cover.value ? shareImageUrl(cover.value) : undefined),
+  ogImageWidth: () => (cover.value ? SHARE_IMAGE.width : undefined),
+  ogImageHeight: () => (cover.value ? SHARE_IMAGE.height : undefined),
+  ogImageAlt: () => cover.value?.alt,
+  twitterCard: () => (cover.value ? "summary_large_image" : undefined),
 });
 </script>
