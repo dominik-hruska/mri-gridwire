@@ -30,7 +30,7 @@ console.log("motors page:", motors.full_slug, "|", motors.content.component);
 const { stories: cars } = await cdn("stories", {
   starts_with: "motors/",
   content_type: "car",
-  sort_by: "first_published_at:desc",
+  sort_by: "position:asc",
   per_page: 100,
 });
 for (const car of cars) {

@@ -131,7 +131,7 @@ export const components = [
       heading: text("Heading", { required: true }),
       heading_size: headingSize(),
       text: textarea("Text"),
-      cars: field("options", "Cars (empty = all cars, newest first)", {
+      cars: field("options", "Cars (empty = all cars in the Motors folder order)", {
         source: "internal_stories",
         folder_slug: "motors/",
         filter_content_type: ["car"],
