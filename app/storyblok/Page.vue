@@ -13,12 +13,18 @@ import type { PageContent, RenderableBlok, SbStory } from "~/types/storyblok";
 
 const props = defineProps<{ blok: PageContent; story?: SbStory }>();
 
+const settings = useSettings();
+const cars = await useCars();
+
 const startsWithHero = computed(() => props.blok.body?.[0]?.component === "hero");
 
 useSeoMeta({
   title: () => props.blok.seo_title || undefined,
   description: () => props.blok.seo_description || undefined,
+  ogTitle: () => props.blok.seo_title || settings.value?.default_title,
+  ogDescription: () => props.blok.seo_description || settings.value?.default_description,
 });
+useShareImage(() => (settings.value ? siteShareImage(settings.value, cars.value) : null));
 </script>
 
 <style lang="scss" scoped>

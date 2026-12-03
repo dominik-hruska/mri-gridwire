@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { carCardLabels, carDetailLabels, toCarListing } from "../app/utils/storyblokCars";
+import {
+  carCardLabels,
+  carDetailLabels,
+  siteShareImage,
+  toCarListing,
+} from "../app/utils/storyblokCars";
 import type { CarContent, SbStory } from "../app/types/storyblok";
 import { settingsFixture } from "./fixtures/settings";
 
@@ -113,6 +118,41 @@ describe("carDetailLabels", () => {
       },
     });
     expect(labels.form).toMatchObject({ title: "Contact seller", sending: "sending…" });
+  });
+});
+
+describe("siteShareImage", () => {
+  const car = (cover?: string) =>
+    toCarListing(story(cover ? { cover: photo(cover) } : {}), settingsFixture);
+
+  it("uses the image set in settings", () => {
+    const settings = { ...settingsFixture, share_image: photo("share.jpg") };
+    expect(siteShareImage(settings, [car("a.jpg")])).toMatchObject({
+      url: photo("share.jpg").filename,
+      alt: "Gridwire",
+    });
+  });
+
+  it("falls back to the cover of the first car", () => {
+    expect(siteShareImage(settingsFixture, [car("a.jpg"), car("b.jpg")])).toMatchObject({
+      url: photo("a.jpg").filename,
+      alt: "Porsche 991.2 Turbo photo 1",
+    });
+  });
+
+  it("treats an emptied settings field as not set", () => {
+    const settings = { ...settingsFixture, share_image: { id: null, filename: "" } };
+    expect(siteShareImage(settings, [car("a.jpg")])?.url).toBe(photo("a.jpg").filename);
+  });
+
+  it("skips cars without photos", () => {
+    expect(siteShareImage(settingsFixture, [car(), car("b.jpg")])?.url).toBe(
+      photo("b.jpg").filename
+    );
+  });
+
+  it("is null when there is nothing to show", () => {
+    expect(siteShareImage(settingsFixture, [car()])).toBeNull();
   });
 });
 

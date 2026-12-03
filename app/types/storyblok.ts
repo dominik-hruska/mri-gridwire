@@ -118,6 +118,8 @@ export interface SettingsContent extends SbBlok {
   brand_name: string;
   default_title: string;
   default_description: string;
+  /** Picture a shared link to a page shows; empty = cover of the first car. */
+  share_image?: SbAsset | null;
   nav_links?: NavLinkBlok[];
   marquee_text: string;
   phone_label: string;

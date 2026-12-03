@@ -1,4 +1,10 @@
-import type { CarCardLabels, CarDetailLabels, CarListing, StatPair } from "../types/car";
+import type {
+  CarCardLabels,
+  CarDetailLabels,
+  CarListing,
+  CarPhoto,
+  StatPair,
+} from "../types/car";
 import type { CarContent, SbAsset, SbStory, SettingsContent } from "../types/storyblok";
 import { toCarPhoto } from "./storyblokImage";
 
@@ -53,6 +59,18 @@ export function toCarListing(story: SbStory<CarContent>, labels: SettingsContent
     ]),
     photos,
   };
+}
+
+/**
+ * Picture a shared link to a page shows: the one set in settings, otherwise
+ * the cover of the first car that has a photo.
+ */
+export function siteShareImage(settings: SettingsContent, cars: CarListing[]): CarPhoto | null {
+  return (
+    toCarPhoto(settings.share_image, settings.brand_name) ??
+    cars.find((car) => car.photos.length)?.photos[0] ??
+    null
+  );
 }
 
 export function carCardLabels(settings: SettingsContent): CarCardLabels {

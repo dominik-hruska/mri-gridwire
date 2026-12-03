@@ -211,6 +211,11 @@ export const components = [
       brand_name: text("Brand name"),
       default_title: text("Default page title"),
       default_description: textarea("Default page description"),
+      share_image: field(
+        "asset",
+        "Share image of pages, cropped to 1200×630 (empty = cover of the first car)",
+        { filetypes: ["images"] }
+      ),
       "tab-navigation": tab("Navigation", ["nav_links"]),
       nav_links: bloks("Navigation links", ["nav-link"]),
       "tab-footer": tab("Footer", [

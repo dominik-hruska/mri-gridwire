@@ -38,7 +38,9 @@ the drive letter; with a lowercase one Nuxt and Vitest load modules twice.
 ## Content (Storyblok)
 
 - `settings` – site-wide texts: navigation, footer, labels of the car pages and
-  of the contact form.
+  of the contact form. Also the image a shared link to a page shows; while it
+  is empty, pages use the cover of the first car. A car page always shares its
+  own cover.
 - `home`, `motors` and other pages – a `page` made of sections (`hero`, `intro`,
   `cars-section`).
 - `motors/*` – one `car` story per car. The order of the folder is the order on
