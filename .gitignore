@@ -26,8 +26,3 @@ logs
 # IDE
 .vscode
 
-# Brainstorming mockups
-.superpowers/
-
-# Superpowers specs and plans (local only, deleted when the work is done)
-docs/superpowers/
