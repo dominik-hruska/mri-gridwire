@@ -84,3 +84,7 @@ node --env-file=.env scripts/storyblok/sign-preview.mjs
 
 Netlify builds and deploys `master` on every push. `NUXT_STORYBLOK_PREVIEW_TOKEN`
 and the contact form variables must be set in the Netlify environment.
+
+---
+
+© Dominik Hruška. All rights reserved. The Gridwire and MRI Motors brands, copy and photos belong to their owners.
